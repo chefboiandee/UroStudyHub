@@ -341,11 +341,12 @@ await block('D. staging', async () => {
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const weekKey = (d = new Date()) => { const x = new Date(d.getTime()); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dayKey(x); };
 const ALL_UNLOCKED = { snap: true, rush: true, preop: true, squadron: true, drugmatch: true, buzzer: true, staging: true, crawl: true };
-// lastLoginDate = today (UTC, as the app keys it): otherwise the "Daily login bonus" toast fires 1 s after load and overwrites a
-// game's bonus toast, which a person would not hit but a harness claiming within a second of loading does.
-const utcToday = () => new Date().toISOString().split('T')[0];
+// lastLoginDate = today's study day, as the app keys it (studyToday(): the local date with a 4am rollover; the browser runs
+// in this process's time zone): otherwise the "Daily login bonus" toast fires 1 s after load and overwrites a game's bonus
+// toast, which a person would not hit but a harness claiming within a second of loading does.
+const studyToday = () => dayKey(new Date(Date.now() - 4 * 3600000));
 async function eOpen(extra, admin = true) {
-  const seed = { uroStudyHub_mode: 'light', uroStudyHub_progress: JSON.stringify(Object.assign({ role: 'resident', coins: 0, xp: 0, tokens: 5, unlockedGames: ALL_UNLOCKED, lastLoginDate: utcToday() }, extra)), uroStudyHub_activePlan: 'aua' };
+  const seed = { uroStudyHub_mode: 'light', uroStudyHub_progress: JSON.stringify(Object.assign({ role: 'resident', coins: 0, xp: 0, tokens: 5, unlockedGames: ALL_UNLOCKED, lastLoginDate: studyToday() }, extra)), uroStudyHub_activePlan: 'aua' };
   if (admin) seed.uroStudyHub_admin = 'true';
   return open(seed);
 }
@@ -471,7 +472,7 @@ await block('E3. a new day and a new week reset the bonuses; tokens and launches
 });
 
 await block('E4. a profile saved before this feature loads and plays', async () => {
-  const { ctx, p, errs } = await open({ uroStudyHub_mode: 'light', uroStudyHub_admin: 'true', uroStudyHub_progress: JSON.stringify({ role: 'resident', coins: 10, xp: 0, games: 7, unlockedGames: { snap: true, rush: true }, lastLoginDate: utcToday() }), uroStudyHub_activePlan: 'aua' });
+  const { ctx, p, errs } = await open({ uroStudyHub_mode: 'light', uroStudyHub_admin: 'true', uroStudyHub_progress: JSON.stringify({ role: 'resident', coins: 10, xp: 0, games: 7, unlockedGames: { snap: true, rush: true }, lastLoginDate: studyToday() }), uroStudyHub_activePlan: 'aua' });
   errCheck('boot E4', errs);
   await openArcade(p);
   check('panel renders from nothing', /^0 \/ 7 games/.test(await caseCount(p)), await caseCount(p));
