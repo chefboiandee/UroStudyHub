@@ -140,6 +140,17 @@
   /* ═══ POMODORO START ═══ The Hub timer's start button: the app's standard solid button (accent fill set inline). */
   .ush-pomo-start { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 12px; border: none; border-radius: 12px; color: #fff; cursor: pointer; font-family: inherit; font-size: var(--f12); font-weight: 700; white-space: nowrap; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .ush-pomo-start:active { opacity: 0.8; }
+  /* Tab bar: under 960px at most 5 tabs (the rest behind More); 960px+ (iPad landscape, laptop) a left side rail with
+     every tab. The bar's position is set inline (fixed, or in the Tutor's column), so the rail rules need !important. */
+  @media (max-width: 959px) { .ush-nav-over { display: none !important; } }
+  @media (min-width: 960px) {
+    .ush-bar { position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important; width: 84px; border-top: none !important; border-right: 1px solid var(--c-sep); }
+    .ush-bar > div { flex-direction: column; justify-content: flex-start !important; align-items: center; gap: 4px; height: 100%; max-width: none !important; padding: 18px 0 12px !important; overflow-y: auto; }
+    .ush-bar > div > button { flex: 0 0 auto !important; width: 68px; max-width: none !important; padding: 9px 0 !important; border-radius: 12px; }
+    .ush-bar > div > button[aria-current="page"] { background: var(--c-fill2); }
+    .ush-nav-more, .ush-more-sheet { display: none !important; }
+    :root:not([data-app="tutor"]) #root { padding-left: 84px; }
+  }
   /* Pocket Guide tiles: three across on wide screens (iPad landscape) */
   @media (min-width: 900px) { .ush-guide-grid { grid-template-columns: 1fr 1fr 1fr !important; } }
   .ush-pomo-start:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
@@ -7290,6 +7301,8 @@ export default function UroStudyHub() {
   ];
 
   var [showSet, setShowSet] = useState(false);
+  var [navMoreOpen, setNavMoreOpen] = useState(false); // the tab bar's More sheet (phones / iPad portrait, more than 5 tabs)
+  useEffect(function() { setNavMoreOpen(false); }, [page]);
   var [ankiTopic, setAnkiTopic] = useState("");
   var [ankiCount, setAnkiCount] = useState("10");
   var [ankiGen, setAnkiGen] = useState(false);
@@ -12550,20 +12563,63 @@ export default function UroStudyHub() {
 
   // ═══ BOTTOM NAV ═══
   // Frosted tab bar with line icons (ush-bar). Buttons carry data-nav=<page id> for the test harnesses.
+  // Phones / iPad portrait (under 960px): at most 5 tabs. With more than 5, the first four stay and the rest
+  // (Games, Guide, Sub-I, Links) move behind More, a sheet (data-nav-more, data-more-item=<id>). Their tab buttons stay
+  // in the DOM (class ush-nav-over, hidden by CSS). Wide screens (960px+): the same bar is a left side rail with every
+  // tab and no More (CSS media query on .ush-bar). NAV_TABS and its filters are unchanged (a host swaps those lines).
+  var navSplit = NAV_TABS.length > 5;
+  var navOver = navSplit ? NAV_TABS.slice(4) : [];
+  var navOverOn = navOver.some(function(v) { return v.id === page; });
+  var NAV_MORE_INFO = { games: ["Games", "Case games and the arcade"], refs: ["Pocket Guide", "Reference cards, attendings, sites"], student: ["Sub-I Toolkit", "Tools for your sub-internship"], links: ["Quick Links", "SASP, Core Curriculum, guidelines"] };
+  function navGo(v) { setNavMoreOpen(false); if (v.id === "games") { logFeatureUse("opened_games"); setShowGame("select"); } else { if (v.id === "refs" && page === "refs") setRefCard(null); setPage(v.id); } }
+  function navBtn(v, on, extra) {
+    return (
+      <button key={v.id} data-nav={v.id} className={extra || undefined} aria-current={on ? "page" : undefined} onClick={function() { navGo(v); }} style={{ flex: "1 1 0", minWidth: 0, maxWidth: 96, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: on ? c.a : "var(--c-mut2)", padding: "3px 0" }}>
+        {Icon(v.ic, 25, on ? 2.1 : 1.7)}
+        <span style={{ fontSize: "var(--f8)", fontWeight: on ? 700 : 500, letterSpacing: "0.01em" }}>{v.l}</span>
+      </button>
+    );
+  }
+  var moreOn = navOverOn || navMoreOpen;
   var nav = (
+    <React.Fragment>
     <div className="ush-bar" style={{ position: page === "chat" ? "relative" : "fixed", flexShrink: 0, bottom: 0, left: 0, right: 0, zIndex: 100, borderTop: "1px solid var(--c-sep)" }}>
       <div style={{ display: "flex", justifyContent: "space-around", maxWidth: 720, margin: "0 auto", padding: "5px 4px 7px" }}>
-      {NAV_TABS.map(function(v) {
-        var on = page === v.id;
-        return (
-          <button key={v.id} data-nav={v.id} aria-current={on ? "page" : undefined} onClick={function() { if (v.id === "games") { logFeatureUse("opened_games"); setShowGame("select"); } else { if (v.id === "refs" && page === "refs") setRefCard(null); setPage(v.id); } }} style={{ flex: "1 1 0", minWidth: 0, maxWidth: 96, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: on ? c.a : "var(--c-mut2)", padding: "3px 0" }}>
-            {Icon(v.ic, 25, on ? 2.1 : 1.7)}
-            <span style={{ fontSize: "var(--f8)", fontWeight: on ? 700 : 500, letterSpacing: "0.01em" }}>{v.l}</span>
-          </button>
-        );
-      })}
+      {NAV_TABS.map(function(v, i) { return navBtn(v, page === v.id, navSplit && i >= 4 ? "ush-nav-over" : ""); })}
+      {navSplit && (
+        <button data-nav-more className="ush-nav-more" aria-expanded={navMoreOpen} aria-label="More tabs" onClick={function() { setNavMoreOpen(!navMoreOpen); }} style={{ flex: "1 1 0", minWidth: 0, maxWidth: 96, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: moreOn ? c.a : "var(--c-mut2)", padding: "3px 0" }}>
+          {Icon("more", 25, 3.2)}
+          <span style={{ fontSize: "var(--f8)", fontWeight: moreOn ? 700 : 500, letterSpacing: "0.01em" }}>{"More"}</span>
+        </button>
+      )}
       </div>
     </div>
+    {/* The More sheet: under the bar (so More closes it again), over the page; tap outside to close */}
+    {navSplit && navMoreOpen && (
+      <div className="ush-more-sheet" data-more-sheet onClick={function() { setNavMoreOpen(false); }} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.45)", zIndex: 95, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <div onClick={function(e) { e.stopPropagation(); }} style={{ width: "100%", maxWidth: 460, background: c.bg, borderRadius: "18px 18px 0 0", padding: "8px 16px 96px", border: "1px solid var(--c-br)", borderBottom: "none", boxSizing: "border-box" }}>
+          <div style={{ width: 36, height: 5, borderRadius: 3, background: "var(--c-fill)", margin: "2px auto 12px" }} />
+          <div style={{ fontSize: "var(--f16)", fontWeight: 700, color: "var(--c-tx)", margin: "0 2px 12px" }}>{"More"}</div>
+          <div style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 14, overflow: "hidden" }}>
+            {navOver.map(function(v, i) {
+              var info = NAV_MORE_INFO[v.id] || [v.l, ""];
+              var on = page === v.id;
+              return (
+                <button key={v.id} data-more-item={v.id} onClick={function() { navGo(v); }} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, minHeight: 58, padding: "8px 14px", background: "none", border: "none", borderTop: i ? "1px solid var(--c-sep)" : "none", cursor: "pointer", textAlign: "left", color: "var(--c-tx)" }}>
+                  <span style={{ color: c.a, display: "flex", flexShrink: 0 }}>{Icon(v.ic, 24, on ? 2.1 : 1.8)}</span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: "var(--f12)", fontWeight: on ? 700 : 600, color: on ? c.a : "var(--c-tx)" }}>{info[0]}</span>
+                    {info[1] && <span style={{ display: "block", fontSize: "var(--f10)", color: "var(--c-mut2)", marginTop: 1 }}>{info[1]}</span>}
+                  </span>
+                  <span style={{ color: "var(--c-mut2)", fontSize: "var(--f14)" }}>{"›"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    )}
+    </React.Fragment>
   );
 
   // ═══ RENDER ═══

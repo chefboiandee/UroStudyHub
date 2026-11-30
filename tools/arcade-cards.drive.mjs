@@ -88,7 +88,9 @@ async function open(seed) {
 const getProg = async (p) => JSON.parse((await p.evaluate(() => localStorage.getItem('uroStudyHub_progress'))) || 'null');
 const btn = (p, re) => p.getByRole('button', { name: re });
 async function openArcade(p) {
-  await p.locator('button[data-nav="games"]').first().click();
+  // under 960px Games sits behind the tab bar's More (5 tabs max); on wide screens it is in the side rail
+  if (await p.locator('button[data-nav="games"]').first().isVisible()) await p.locator('button[data-nav="games"]').first().click();
+  else { await p.locator('[data-nav-more]').click(); await p.locator('[data-more-item="games"]').click(); }
   await p.getByText('🎮 Arcade').waitFor({ timeout: 5000 });
 }
 const errCheck = (label, errs) => check('no console errors · ' + label, errs.length === 0, errs.slice(0, 3).join(' | '));
