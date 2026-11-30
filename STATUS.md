@@ -1,7 +1,62 @@
 # Status — UroStudyHub
 
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 **Tool:** Claude Code
+
+## 2026-11-29 — 🧹 The whole app decluttered like the Tutor (Neon's critique, every non-game tab)
+
+Andrew: use Neon through agy on every tab except the games and make it as clean and "app-like" as the Tutor's declutter.
+Two Gemini 4 Neon (medium) `agy ui` runs on 21 stand-in-profile screenshots (390px phone + 1180px iPad landscape) plus
+code slices; every point checked against the code / screenshots before acting. Branch `claude/app-declutter` (from
+`origin/main`). **Done** (`UroStudyHub.html`; conventions written up in `UroStudyHub_CLAUDE.md` > Navigation & Pages >
+UI conventions):
+- **Header:** title + theme + Settings. The XP / streak / coins strip is on the Hub only. No "<" on tab roots (the host
+  anchor `{page !== "hub" && !TUTOR_APP && <button aria-label="Back to Hub"` is kept verbatim inside
+  `{navHas("hub") ? null : …}`; all six host anchors still once each in source and build). Import → Settings.
+- **Sub-tab bars** (Study, Anki, Guide): one style (`subBar` / `subTab`), plain text, 44px. Anki's are Review · Generate
+  · Add · Cards; hooks `data-tview` / `data-atab` / `data-gtab`.
+- **Hub:** one Today card (greeting, % of plan done, due count, a single "Start studying · topic" button, actionable
+  alerts with ›). Gone: the "Up Next" card, the "Next new topic" line, the duplicate streak / token subtitle and tile, the
+  role badge (→ Settings), P1–P9 chips (Study › Core has them), the quick-links strip (Links tab). **Start Focus is the
+  app's standard flat button** (Andrew asked; the domed one is gone). Check-in buttons 30–34px; the Activity heatmap's
+  empty days are visible now (they were the card's own colour) and a tap shows a day on touch screens. This week rows:
+  tap opens the topic, a round check marks done / not done (`doneCheck`). Alert colours use theme tokens (readable in light).
+- **Study › Schedule:** a row opens the topic; a grey pencil (notes) and the round check replace ▶ Study / 📝 / Done (24
+  blue buttons per screen). "Behind pace" banner fixed (its `var(--x)12` background / border was invalid CSS, so it had
+  no box). **Plans:** no "Active study plan" card (the Active badge says it); "+ New from syllabus" in the list header;
+  reminders → Settings. **Op Log:** form closed until "+ Log case"; Log case disabled until a procedure is typed; bigger
+  row actions. **Stats:** rank is one row ("All ranks" opens the ladder); confidence grid labels aligned; export, surveys
+  and Reset → Settings.
+- **The sprint is residents-only everywhere** (Andrew: students don't take the ISE): no Sprint tab, Plans card, Hub task
+  or Schedule card for a student; a student left on the sprint view falls back to Schedule.
+- **Anki:** tags are one row with Edit (presets in `::` form), only on Generate / Add; "Export Ready" gone. Cards: one
+  toolbar row (count · Select all · Delete n · Export); deck name, download, import steps and AnkiConnect open under
+  Export. Empty states name real tabs and have buttons. **Bug fixed:** typing in Generate's paste box swapped it for the
+  read-only preview after one character (pasting worked, typing didn't).
+- **Pocket Guide:** a card opens as its own page with "‹ All cards" (it used to open under the grid, off-screen on a
+  phone); tiles calm (their `var()+alpha` borders were invalid CSS), three across on wide screens; Manage → "Edit" at the
+  right; the faint hover-only 📋 → a "Copy" button. Tapping Guide again returns to the grid.
+- **Links:** one grouped list with grey ›; "+ Add a link" at the bottom; LM Studio hidden on touch-only devices.
+- **Settings:** a bottom sheet on phones; sections AI model · Study · Text size · Features · SurgiLog · Data. AI set-up is
+  one summary row once connected ("Change" opens it; open when nothing is connected or Settings is opened for a
+  provider); reasoning effort shows with the set-up or a connected model. Study holds Resident / Med student, the
+  commitment and reminders; Data holds Import a share code, export, surveys and Reset. **Bug fixed:** Settings never
+  re-rendered (memoized), so "6 days" saved but still showed "4"; it is now a stable `SettingsHost` that re-renders
+  with the app without remounting (keeps typed keys and scroll).
+- Neon points not taken: 5 bottom tabs / a "More" tab (changes navigation and the host's tab filters: Andrew's call);
+  an iPad two-column Hub; moving the Activity heatmap to Stats; the Sprint setup form tweaks (IsePlanView untouched).
+**Verified:** headless before / after shots of every tab (phone + iPad, dark; phone light) looked at; no console errors.
+Harnesses updated for the moved controls (`review-fixes`, `tutor-app`, `anki-study`, `ise-plan` selectors: plain tab
+labels, Import in Settings, Start studying instead of Up Next, the round check, "+ Log case", the student path).
+All passing on the final build: `review-fixes` 127, `ise-plan` 150, `arcade-cards` 119, `ai-pick` 67, `anki-study` 63,
+`tutor-app` 54, `cheat-save` 40, `tutor-rich` 57, `voice-tutor` 75; pure: `review-fixes.test` 12, `cheat-save.test` 19,
+`ise-plan.test` 45, `anki-sched` 32, `voice-text` 18, `arcade-play` 24. Not tried on a real Boox / iPhone / iPad yet.
+**Next steps:** look at it on the iPhone and the iPad (and the Boox in light mode); say if any moved control is missed.
+**Open questions:**
+- Bottom bar: 7 tabs (8 for a student). Fold Links into Guide (6) or add a "More" tab (5)? The host's `links` / `games`
+  filter lines would stay; it changes muscle memory.
+- The local `main` checkout in the old folder has two commits not on `origin/main` (11-16 Snap Decision "explain every
+  card", Staging Attack "answerable vignettes"); they were never merged. Rebase them onto `origin/main` or drop them?
 
 ## 2026-11-28 (later 3) — 📱 iPad portrait gets the condensed Tutor toolbar
 

@@ -124,7 +124,7 @@ await block('A. session', async () => {
   check('hub row counts what is due and is tappable', /7 cards to review · 0\/5 today/.test(hub), (hub.match(/\d+ cards? to review[^\n]*/) || [''])[0]);
   await p.getByText(/7 cards to review/).click();
   await p.waitForTimeout(300);
-  check('row jumps to the Review tab', /📖 Review \(7\)/.test(await body(p)) && /\bToday\b/.test(await body(p)));
+  check('row jumps to the Review tab', /\bReview \(7\)/.test(await body(p)) && /\bToday\b/.test(await body(p)));
   const home = await body(p);
   check('tab shows 7 due: 1 review, 0 learning, 6 new (3 basic + 3 cloze units)', /\n1\nReview\n0\nLearning\n6\nNew/.test(home), JSON.stringify((home.match(/(\d+)\nReview\n(\d+)\nLearning\n(\d+)\nNew/) || []).slice(1)));
   check('suspended card is not counted', /6 cards in your deck · 1 suspended|6 cards in your deck/.test(home));
@@ -249,7 +249,7 @@ await block('B. edit suspend delete', async () => {
   await p.waitForTimeout(150);
   check('X ends the session on a summary', /Nice session|Nothing to review/.test(await body(p)));
   await btn(p, /^Done$/).click();
-  await btn(p, /^📇 Cards \(5\)$/).click();
+  await btn(p, /^Cards \(5\)$/).click();
   await p.waitForTimeout(200);
   const ct = await body(p);
   check('Cards tab shows a suspended status and Resume', /⏸ Suspended/.test(ct) && (await btn(p, /^Resume$/).count()) >= 1);
@@ -271,10 +271,10 @@ await block('B. edit suspend delete', async () => {
 await block('C. empty deck and daily goal', async () => {
   const { ctx, p, errs } = await open(PROFILE({ ankiCards: [], ankiReviews: 80, ankiReviewGoal: 50 }));
   let t = await body(p);
-  check('lifetime 80 reviews no longer counts as today: hub still shows 0/50', /Anki: 0\/50 reviews/.test(t) && /0\/50/.test(t), (t.match(/Anki: [^\n]*/) || [''])[0]);
+  check('lifetime 80 reviews no longer counts as today: hub still shows 0/50', /Anki reviews today\s*0\/50/.test(t), (t.match(/Anki reviews today[^\n]*\n?[^\n]*/) || [''])[0]);
   await goAnki(p);
-  check('no cards: opens on Generate, not Review', /Batch from Document/.test(await body(p)));
-  await btn(p, /^📖 Review$/).click();
+  check('no cards: opens on Generate, not Review', /Generate from a document/.test(await body(p)));
+  await btn(p, /^Review$/).click();
   await p.waitForTimeout(150);
   check('Review tab explains how to get cards', /No cards to review yet/.test(await body(p)));
   await p.locator('button[data-nav="hub"]').first().click();
@@ -301,7 +301,7 @@ await block('D. 360px phone layout', async () => {
   await goAnki(p);
   const overflow = async () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check('home: no horizontal page scroll at 360px', (await overflow()) <= 0, 'overflow ' + (await overflow()));
-  const tabs = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^📖 Review/.test(x.textContent)); const r = b && b.getBoundingClientRect(); return r ? { h: Math.round(r.height), top: Math.round(r.top) } : null; });
+  const tabs = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Review/.test(x.textContent)); const r = b && b.getBoundingClientRect(); return r ? { h: Math.round(r.height), top: Math.round(r.top) } : null; });
   check('Review tab reachable and tall enough to tap', tabs && tabs.h >= 40, JSON.stringify(tabs));
   await shot(p, 'd1-home-360');
   await btn(p, /^▶ Review 8 cards$/).click();
