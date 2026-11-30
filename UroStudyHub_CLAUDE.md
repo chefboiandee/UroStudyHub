@@ -112,7 +112,12 @@ AUA core curriculum/          — 168 EPUB/PDF files organized by specialty
 
 ## Navigation & Pages
 
-Bottom tab bar with dynamic tabs (some toggleable):
+Tab bar with dynamic tabs (some toggleable). **Under 960px** (phones, iPad portrait) at most 5 show: with more than 5,
+the first four (Hub, Study, Tutor, Anki) stay and the rest (Games, Guide, Sub-I, Links) move behind **More**, a bottom
+sheet (`data-nav-more`, `data-more-item=<id>`; their tab buttons stay in the DOM with class `ush-nav-over`, hidden by
+CSS). **960px and up** (iPad landscape, laptop) the same bar is a left **side rail** with every tab (CSS media query on
+`.ush-bar`, `#root` gets 84px of left padding; not in the tutor-only door). `NAV_TABS` and its filter lines are
+unchanged (the host swaps them); a trimmed window with 5 tabs or fewer has no More.
 
 | Tab | Page ID | Label | Description | Toggleable |
 |-----|---------|-------|-------------|------------|

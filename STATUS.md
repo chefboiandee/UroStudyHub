@@ -3,6 +3,23 @@
 **Updated:** 2026-11-29
 **Tool:** Claude Code
 
+## 2026-11-29 (later) — 📱 5 tabs + More on a phone, a side rail on the iPad
+
+Andrew saw a mock of Gemini's 11-28 tab-bar idea and asked for it. **Done** (`UroStudyHub.html`; `UroStudyHub_CLAUDE.md` >
+Navigation & Pages):
+- **Under 960px** (iPhone, iPad portrait): Hub · Study · Tutor · Anki · **More**. More opens a bottom sheet with Games,
+  Pocket Guide, Quick Links (and Sub-I for a student); More is lit while one of those pages is open; tap outside or More
+  again to close. Every tab is ~78px wide instead of ~55px.
+- **960px and up** (iPad landscape, laptop): the bar becomes a left side rail with all the tabs (no More), and the Tutor
+  gets back the height the bottom bar used.
+- `NAV_TABS` and the host's filter lines untouched; the trimmed window (3 tabs) has no More.
+**Verified:** new `review-fixes` block E1 (11 checks: phone tabs and More, the sheet's items / navigation / closing, a
+student's Sub-I, the iPad rail on the left with no sideways scroll, the trimmed window); full suite passing:
+`review-fixes` 138, `ise-plan` 150, `arcade-cards` 119 (its Arcade opener goes through More when Games is hidden),
+`ai-pick` 67, `anki-study` 63, `tutor-app` 54, `cheat-save` 40, `tutor-rich` 57, `voice-tutor` 75. Phone, iPad portrait,
+iPad landscape (Hub, Tutor, Guide) screenshots looked at.
+**Next steps:** try it on the phone and the iPad (landscape: the rail; portrait: More).
+
 ## 2026-11-29 — 🧹 The whole app decluttered like the Tutor (Neon's critique, every non-game tab)
 
 Andrew: use Neon through agy on every tab except the games and make it as clean and "app-like" as the Tutor's declutter.
@@ -53,8 +70,6 @@ All passing on the final build: `review-fixes` 127, `ise-plan` 150, `arcade-card
 `ise-plan.test` 45, `anki-sched` 32, `voice-text` 18, `arcade-play` 24. Not tried on a real Boox / iPhone / iPad yet.
 **Next steps:** look at it on the iPhone and the iPad (and the Boox in light mode); say if any moved control is missed.
 **Open questions:**
-- Bottom bar: 7 tabs (8 for a student). Fold Links into Guide (6) or add a "More" tab (5)? The host's `links` / `games`
-  filter lines would stay; it changes muscle memory.
 - The local `main` checkout in the old folder has two commits not on `origin/main` (11-16 Snap Decision "explain every
   card", Staging Attack "answerable vignettes"); they were never merged. Rebase them onto `origin/main` or drop them?
 

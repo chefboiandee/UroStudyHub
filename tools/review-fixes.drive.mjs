@@ -705,6 +705,51 @@ await block("D1. The In-Service Sprint has its own Study tab, and today's task t
   await o.ctx.close();
 });
 
+// ═══ E. the tab bar: 5 tabs on a phone (the rest behind More), a side rail on wide screens ═══
+await block('E1. Tab bar: 5 tabs + More on a phone; a side rail on wide screens', async () => {
+  const shown = (p) => p.evaluate(() => [...document.querySelectorAll('[data-nav],[data-nav-more]')].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('data-nav') || 'more'));
+  let o = await open();
+  let ids = await shown(o.p);
+  check('phone: Hub, Study, Tutor, Anki and More', ids.join(',') === 'hub,tracker,chat,anki,more', ids.join(','));
+  await o.p.locator('[data-nav-more]').click();
+  await o.p.waitForTimeout(150);
+  const items = await o.p.evaluate(() => [...document.querySelectorAll('[data-more-item]')].map((b) => b.getAttribute('data-more-item')));
+  check('More: Games, Guide, Links', items.join(',') === 'games,refs,links', items.join(','));
+  await shot(o.p, 'e1-more-sheet');
+  await o.p.locator('[data-more-item="refs"]').click();
+  await o.p.waitForTimeout(300);
+  check('a More item opens its page and closes the sheet', /Pocket Guide/.test(await o.p.locator('h1').first().innerText()) && !(await has(o.p, '[data-more-sheet]')));
+  check('…and More is lit while on it', await o.p.locator('[data-nav-more]').evaluate((b) => getComputedStyle(b).color !== getComputedStyle(document.querySelector('[data-nav="hub"]')).color));
+  await o.p.locator('[data-nav-more]').click();
+  await o.p.waitForTimeout(150);
+  await o.p.locator('[data-more-sheet]').click({ position: { x: 20, y: 20 } });
+  await o.p.waitForTimeout(150);
+  check('tapping outside closes the sheet', !(await has(o.p, '[data-more-sheet]')));
+  errCheck('E1 phone', o.errs);
+  await o.ctx.close();
+  o = await open({ prog: { role: 'student' } });
+  await o.p.locator('[data-nav-more]').click();
+  await o.p.waitForTimeout(150);
+  const st = await o.p.evaluate(() => [...document.querySelectorAll('[data-more-item]')].map((b) => b.getAttribute('data-more-item')));
+  check('student: Sub-I is in More', st.join(',') === 'games,refs,student,links', st.join(','));
+  await o.ctx.close();
+  o = await open();
+  await o.p.setViewportSize({ width: 1180, height: 820 });
+  await o.p.waitForTimeout(300);
+  ids = await shown(o.p);
+  check('iPad landscape: a side rail with every tab, no More', ids.join(',') === 'hub,tracker,chat,anki,games,refs,links', ids.join(','));
+  const rail = await o.p.locator('.ush-bar').boundingBox();
+  check('…on the left, full height', !!rail && rail.x === 0 && rail.width < 100 && rail.height >= 800, JSON.stringify(rail));
+  const ox = await o.p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  check('…nothing wider than the screen', ox <= 0, String(ox));
+  await shot(o.p, 'e1-rail');
+  await o.ctx.close();
+  o = await open({ hostSwaps: true });
+  ids = await shown(o.p);
+  check('trimmed window (3 tabs): no More', ids.indexOf('more') < 0 && ids.length === 3, ids.join(','));
+  await o.ctx.close();
+});
+
 await browser.close();
 console.log('\n' + nPass + ' passed, ' + nFail + ' failed. Screenshots: ' + SHOTS);
 process.exit(nFail ? 1 : 0);
