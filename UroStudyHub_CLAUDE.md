@@ -116,7 +116,7 @@ Bottom tab bar with dynamic tabs (some toggleable):
 
 | Tab | Page ID | Label | Description | Toggleable |
 |-----|---------|-------|-------------|------------|
-| 🏠 | `hub` | Hub | Dashboard — streak, XP, next topic, phase progress, pomodoro, daily check-in | No |
+| 🏠 | `hub` | Hub | Dashboard — the XP / streak strip, a Today card (greeting, % done, due count, one "Start studying" button, actionable alerts), pomodoro, check-in, this week, activity | No |
 | 📚 | `tracker` | Study | Study Tracker with sub-tabs: Schedule, Plans, Core, Op Log, Stats | No |
 | 🧠 | `chat` | Tutor | AI Tutor — freeform or structured 9-phase lecture mode | No |
 | 📇 | `anki` | Anki | Anki card manager — AI generation, manual creation, export | Yes (`ankiEnabled`) |
@@ -125,16 +125,39 @@ Bottom tab bar with dynamic tabs (some toggleable):
 | 🎓 | `student` | Sub-I | Sub-Internship Toolkit (only when role=student) | Role-based |
 | 🔗 | `links` | Links | Custom + built-in resource links | No |
 
+### UI conventions (2026-11-29 declutter, modelled on the Tutor's one-row toolbar)
+
+- **Header:** title + theme + Settings only. The XP / streak / coins strip shows on the Hub only (the Tutor keeps its
+  chips in its title row on wide screens). No "<" back chevron on a tab root while the Hub is in the tab bar: the
+  host-swapped anchor `{page !== "hub" && !TUTOR_APP && <button aria-label="Back to Hub"` is kept verbatim inside
+  `{navHas("hub") ? null : <React.Fragment>…}`. "<" is for pushed views (an open Pocket Guide card: `data-guide-back`).
+- **Sub-tab bars** (Study, Anki, Guide): the shared `subBar` / `subTab(on)` styles — plain text, no emoji, 44px, a
+  line under the active tab. Hooks: `data-tview`, `data-atab`, `data-gtab`.
+- **Rare things live in Settings**, grouped under small grey section labels: AI model (one summary row once connected,
+  `data-set-ai-summary`; set-up open when nothing is connected or Settings was opened for a provider), reasoning effort
+  (connected only), Study (Resident / Med student `data-role-opt`, commitment, reminders `data-set-reminders`), Text
+  size, Features, SurgiLog, Data (Import a share code `data-hdr-import`, export CSV / JSON, surveys, Reset all
+  `data-set-reset`). On a phone it is a bottom sheet. `SettingsHost` (a stable component calling the latest
+  `SettingsModal`) re-renders it with the app; it used to be memoized and showed stale picks.
+- **Lists:** a row opens its item; one quiet control at the right. Topic rows (Schedule, Hub › This week) use
+  `doneCheck(isDone, key)`: a round check that marks done / not done (`data-done-check`). Notes on Schedule rows are a
+  grey pencil (accent when a note exists).
+- **Buttons:** one solid accent button per screen for the main action; secondary actions are `var(--c-fill)` capsules
+  (32–36px). Don't build "var(--x)" + hex-alpha colours: the result is invalid CSS and the border / fill silently
+  vanishes (THEMES `c.*` hex values are the only ones that take an alpha suffix).
+- **Forms that are rarely used start closed:** Op Log's case form opens from "+ Log case" (`data-op-new`); Anki's tag
+  box is one row with Edit (`data-anki-tags-edit`); Anki › Cards export steps open under Export (`data-anki-export`).
+
 ### Study Tracker Sub-Tabs (`tView`)
 
 | Sub-tab | ID | Description |
 |---------|----|-------------|
 | 📅 | `schedule` | Weekly reading plan with adaptive pacing, commitment editor; while an In-Service sprint runs, today's sprint task on top (`data-ise="schedule-card"`; behind → opens the reshuffle) |
-| 🎯 | `ise` | In-Service Exam Sprint (`IsePlanView`), its own tab for residents (`sprintTabOn`: not for students, who open it from the Plans card, with "← Plans") |
-| 🗂 | `plans` | Plan management — AUA Core, Sub-I, custom plans; the sprint card |
+| 🎯 | `ise` | In-Service Exam Sprint (`IsePlanView`), its own tab — residents only (`sprintTabOn`; students don't take the ISE: no tab, no Plans card, no Hub / Schedule task) |
+| 🗂 | `plans` | Plan management — AUA Core, Sub-I, custom plans ("+ New from syllabus" in the list header, `data-plan-new`); the sprint card (residents). Reminders moved to Settings |
 | 📚 | `curriculum` | Full topic tree — phases → sections → topics |
-| 🔗 | `oplog` | Resident Op Log (SurgiLog integration, toggle-gated) |
-| 📈 | `stats` | Statistics — activity heatmap, confidence heatmap, rank, export |
+| 🔗 | `oplog` | Resident Op Log (SurgiLog integration, toggle-gated); the case form opens from "+ Log case" |
+| 📈 | `stats` | Statistics — rank (one row, the ladder under "All ranks"), confidence by topic. Export, surveys and Reset moved to Settings › Data |
 
 ### Pocket Guide Sub-Tabs (`guideTab`)
 

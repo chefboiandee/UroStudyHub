@@ -192,6 +192,8 @@ await block('A. The door: just the tutor, own name and icon', async () => {
 
   await p.locator('button[aria-label="Settings"]:visible').first().click();
   await p.waitForTimeout(300);
+  // connected (saved key): the AI set-up is one summary row; "Change" opens the key fields
+  if (await visible(p, '[data-set-ai-summary]')) { await p.locator('[data-set-ai-summary]').click(); await p.waitForTimeout(200); }
   check('Settings opens over the tutor, with the key field', (await visible(p, 'input[type="password"]')) || (await p.getByText(/API key/i).count()) > 0);
   await shot(p, 'a2-door-settings');
   errCheck('door + settings', errs);
@@ -308,28 +310,25 @@ await block('H. The full app is unchanged', async () => {
   }));
   check('opens on the Hub with the tab bar', info.h1 === 'UroStudy Hub' && info.navBtns >= 4, info.h1 + ' / ' + info.navBtns);
   check('own title and manifest', /UroStudy Hub/.test(info.title) && info.manifest === 'manifest.json' && info.app === null, info.title);
-  check('Import button there, no door button', info.imp === 1 && info.full === 0);
+  check('no door button; Import is in Settings, not the header', info.imp === 0 && info.full === 0);
   await p.evaluate(() => { [...document.querySelectorAll('button[data-nav="chat"]')].find((x) => x.getClientRects().length).click(); });
   await p.waitForFunction(() => [...document.querySelectorAll('h1')].some((h) => /AI Tutor/.test(h.textContent)), null, { timeout: 5000 });
   const c0 = (await chip(p)).trim();
   check('its tutor still opens "AI off" until tapped (as before)', /AI off/.test(c0), c0);
-  check('Back to Hub is there', (await p.locator('button[aria-label="Back to Hub"]').count()) === 1);
+  check('no "<" on a tab root (the Hub is in the tab bar)', (await p.locator('button[aria-label="Back to Hub"]').count()) === 0);
 
   // Topic start buttons (same kickoff path as the upload): the first request must use the new mode's prompt.
   await p.locator('[data-aipick]:visible').first().click();
   await p.waitForTimeout(200);
   await p.locator('[data-aipick-prov="claude"]:visible').first().click();
   await p.waitForTimeout(300);
-  await p.locator('button[aria-label="Back to Hub"]').first().click();
+  await p.locator('[data-nav="hub"]:visible').first().click();
   await p.waitForTimeout(300);
-  // reach the tutor with a topic picked: the Hub's "Up Next" card
-  await p.evaluate(() => {
-    const cards = [...document.querySelectorAll('div')].filter((d) => d.getClientRects().length && getComputedStyle(d).cursor === 'pointer' && /Up Next/.test(d.textContent));
-    if (cards.length) cards[cards.length - 1].click();
-  });
+  // reach the tutor with a topic picked: the Hub's "Start studying" button (it replaced the "Up Next" card)
+  await p.locator('[data-hub-start]').first().click();
   await p.waitForTimeout(400);
   const drill = p.getByRole('button', { name: /Mastery Drill/ });
-  if (check('the Hub\'s Up Next card opens the tutor with its start buttons', (await drill.count()) > 0)) {
+  if (check('the Hub\'s Start studying opens the tutor with its start buttons', (await drill.count()) > 0)) {
     const n0 = (await reqs(p)).length;
     await drill.first().click();
     await p.waitForFunction((n) => window.__aiReqs.length > n, n0, { timeout: 8000 });

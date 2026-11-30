@@ -137,46 +137,12 @@
   @keyframes pomoRing { 0%, 100% { transform: rotate(0deg) scale(1); } 20% { transform: rotate(-14deg) scale(1.08); } 40% { transform: rotate(12deg) scale(1.12); } 60% { transform: rotate(-8deg) scale(1.08); } 80% { transform: rotate(6deg) scale(1.04); } }
   @keyframes pomoGlowRed { 0%, 100% { box-shadow: 0 0 22px rgba(239,68,68,0.45); } 50% { box-shadow: 0 0 70px rgba(239,68,68,0.85); } }
   @keyframes pomoGlowGrn { 0%, 100% { box-shadow: 0 0 22px rgba(74,222,128,0.45); } 50% { box-shadow: 0 0 70px rgba(74,222,128,0.85); } }
-  /* ═══ POMODORO START ═══ Big domed start button in the dashboard timer card.
-     A radial highlight reads as the dome; the hard 7px base shadow reads as a raised
-     plate; pressing sinks the plate, shrinks the glow and darkens the inner shading. */
-  @keyframes ushPomoGlow {
-    0%, 100% { box-shadow: 0 7px 0 var(--a-red3), 0 10px 18px rgba(239,68,68,0.24), inset 0 2px 2px rgba(255,255,255,0.46), inset 0 -5px 10px rgba(0,0,0,0.26); }
-    50% { box-shadow: 0 7px 0 var(--a-red3), 0 16px 34px rgba(239,68,68,0.46), inset 0 2px 2px rgba(255,255,255,0.56), inset 0 -5px 10px rgba(0,0,0,0.26); }
-  }
-  .ush-pomo-start {
-    position: relative; display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; min-height: 60px; margin-top: 6px; padding: 8px 12px 11px;
-    border: none; border-radius: 16px; color: #fff; cursor: pointer;
-    font-family: inherit; font-size: var(--f12); font-weight: 800; letter-spacing: 0.01em;
-    background:
-      radial-gradient(115% 85% at 50% 0%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.14) 38%, rgba(255,255,255,0) 56%),
-      linear-gradient(180deg, #ff8d7c 0%, #f05252 36%, #c81e1e 100%);
-    box-shadow: 0 7px 0 var(--a-red3), 0 10px 18px rgba(239,68,68,0.24), inset 0 2px 2px rgba(255,255,255,0.46), inset 0 -5px 10px rgba(0,0,0,0.26);
-    animation: ushPomoGlow 3.4s ease-in-out infinite;
-    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  }
-  .ush-pomo-start::before {
-    content: ""; position: absolute; left: 7%; right: 7%; top: 3px; height: 42%;
-    border-radius: 16px 16px 60% 60%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0));
-    pointer-events: none;
-  }
-  .ush-pomo-start > span { position: relative; z-index: 1; }
-  .ush-pomo-start .ush-pomo-start-mins {
-    font-size: var(--f10); font-weight: 800; padding: 2px 7px; border-radius: 999px;
-    background: rgba(0,0,0,0.22); box-shadow: inset 0 1px 2px rgba(0,0,0,0.28), 0 1px 0 rgba(255,255,255,0.18);
-    font-variant-numeric: tabular-nums;
-  }
-  .ush-pomo-start:hover { filter: brightness(1.05); }
-  .ush-pomo-start:not(:disabled):active {
-    animation: none; transform: translateY(6px) scale(0.99);
-    box-shadow: 0 1px 0 var(--a-red3), 0 3px 8px rgba(239,68,68,0.26), inset 0 3px 9px rgba(0,0,0,0.34);
-    filter: brightness(0.97);
-  }
+  /* ═══ POMODORO START ═══ The Hub timer's start button: the app's standard solid button (accent fill set inline). */
+  .ush-pomo-start { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 12px; border: none; border-radius: 12px; color: #fff; cursor: pointer; font-family: inherit; font-size: var(--f12); font-weight: 700; white-space: nowrap; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .ush-pomo-start:active { opacity: 0.8; }
+  /* Pocket Guide tiles: three across on wide screens (iPad landscape) */
+  @media (min-width: 900px) { .ush-guide-grid { grid-template-columns: 1fr 1fr 1fr !important; } }
   .ush-pomo-start:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce), (update: slow) { .ush-pomo-start { animation: none; } }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--c-fill); border-radius: 6px; }
@@ -6505,7 +6471,7 @@ export default function UroStudyHub() {
   var gamOn = ff.gamification !== false;  // off: no XP / coin / token / streak numbers anywhere (they still accrue quietly)
   var orSkillsOn = ff.orSkills !== false;
   var opLogOn = ENABLE_SURGILOG && ff.opLog !== false;
-  var sprintTabOn = s.role !== "student";  // the In-Service Exam sprint's own Study tab (residents; a student's Sub-I has no ISE)
+  var sprintTabOn = s.role !== "student";  // the In-Service Exam sprint: residents only (students don't take the ISE): its Study tab, the Plans card, the Hub / Schedule task
   // SurgiLog talks to its Chrome extension through chrome.runtime, which only exists in desktop Chrome (never on an iPhone)
   var hasChromeExt = typeof chrome !== "undefined" && !!chrome && !!chrome.runtime && typeof chrome.runtime.sendMessage === "function";
   var [page, setPage] = useState(TUTOR_APP ? "chat" : "hub");
@@ -7332,6 +7298,12 @@ export default function UroStudyHub() {
   var [ankiBatchName, setAnkiBatchName] = useState("");
   var [ankiTags, setAnkiTags] = useState(["AUA"]);
   var [ankiTagInput, setAnkiTagInput] = useState("");
+  var [ankiTagsOpen, setAnkiTagsOpen] = useState(false); // the Anki tag box (Generate / Add): collapsed to one row until Edit
+  var [ankiTyped, setAnkiTyped] = useState(""); // text typed / pasted into Generate's box: while it is the batch doc, the box stays editable
+  var ankiTyping = !!ankiBatchDoc && ankiBatchDoc === ankiTyped;
+  var [statsRanksOpen, setStatsRanksOpen] = useState(false); // Study › Stats: the full rank ladder
+  var [opFormOpen, setOpFormOpen] = useState(false); // Study › Op Log: the new-case form opens from "+ Log case"
+  var [ankiExportOpen, setAnkiExportOpen] = useState(false); // Anki › Cards: deck name, download, import steps, AnkiConnect
   var [ankiSelected, setAnkiSelected] = useState({});
   var [ankiDeck, setAnkiDeck] = useState(function() {
     try { var v = localStorage.getItem("uroStudyHub_ankiDeck"); return v || "AUA Board Prep"; } catch(e) { return "AUA Board Prep"; }
@@ -7354,7 +7326,8 @@ export default function UroStudyHub() {
     if (!orSkillsOn && chatView === "skills") setChatView("chat");
     if (ff.subI === false && page === "student") setPage("tracker");
     if (!opLogOn && tView === "oplog") setTView("schedule");
-  }, [orSkillsOn, chatView, ff.subI, page, opLogOn, tView]);
+    if (!sprintTabOn && tView === "ise") setTView("schedule");
+  }, [orSkillsOn, chatView, ff.subI, page, opLogOn, tView, sprintTabOn]);
   var [skillsCtx, setSkillsCtx] = useState(function() { try { var v = sessionStorage.getItem("uroStudyHub_skillsCtx"); return v ? JSON.parse(v) : null; } catch(e) { return null; } }); // active surgical-skills module session { id, mode }
   var [expandedSkill, setExpandedSkill] = useState({}); // which skills cards / cheat sheet are open
   var [showTutorNotes, setShowTutorNotes] = useState(false);
@@ -8929,8 +8902,8 @@ export default function UroStudyHub() {
           <div style={{ fontSize: "var(--f14)", fontWeight: 800, color: "var(--c-tx)", marginBottom: 4 }}>{"No cards to review yet"}</div>
           <div style={{ fontSize: "var(--f11)", color: "var(--c-mut)", lineHeight: 1.5, marginBottom: 14 }}>{"Make some from a document or a topic, add one by hand, or save a hook from the tutor. They show up here, scheduled for you."}</div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={function() { setAnkiTab("batch"); }} style={ghostBtn}>{"📄 Generate"}</button>
-            <button onClick={function() { setAnkiTab("manual"); }} style={ghostBtn}>{"✏ Add by hand"}</button>
+            <button onClick={function() { setAnkiTab("batch"); }} style={ghostBtn}>{"Generate"}</button>
+            <button onClick={function() { setAnkiTab("manual"); }} style={ghostBtn}>{"Add a card"}</button>
           </div>
         </div>
       );
@@ -12039,6 +12012,11 @@ export default function UroStudyHub() {
     var [gFetchErr, setGFetchErr] = useState("");
     // Text size (Appearance): saved per device like light/dark, applied as data-text on <html>
     // (the head script applies it pre-paint; the type scale is the --f7…--f16 CSS variables).
+    // The AI setup is one summary row once a model is connected; it opens when Settings is opened for a provider, or nothing is connected
+    var [aiOpen, setAiOpen] = useState(!!settingsTab.current || !lm.on);
+    var setNarrow = window.innerWidth < 700;
+    var setSec = { fontSize: "var(--f9)", fontWeight: 700, color: "var(--c-mut2)", textTransform: "uppercase", letterSpacing: ".04em", margin: "22px 2px 8px" };
+    var setRowBtn = { width: "100%", minHeight: 44, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", background: c.cd, border: "1px solid var(--c-br)", borderRadius: 12, color: "var(--c-tx)", fontSize: "var(--f11)", fontWeight: 600, cursor: "pointer", textAlign: "left", marginBottom: 6 };
     var [textSize, setTextSize] = useState(function() { try { var v = localStorage.getItem("uroStudyHub_text"); return v === "compact" || v === "large" ? v : "standard"; } catch (e) { return "standard"; } });
     function pickTextSize(v) {
       setTextSize(v);
@@ -12164,14 +12142,21 @@ export default function UroStudyHub() {
     var PROVIDERS = AI_PROVIDERS;
 
     return (
-      <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.8)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }} onClick={function() { setShowSet(false); }}>
-        <div style={{ background: c.bg, borderRadius: 16, padding: 20, width: "100%", maxWidth: 440, maxHeight: "90vh", overflow: "auto", border: "1px solid " + c.cd }} onClick={function(e) { e.stopPropagation(); }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+      <div data-settings style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 200, display: "flex", alignItems: setNarrow ? "flex-end" : "center", justifyContent: "center", padding: setNarrow ? 0 : 12 }} onClick={function() { setShowSet(false); }}>
+        <div style={{ background: c.bg, borderRadius: setNarrow ? "18px 18px 0 0" : 16, padding: setNarrow ? "10px 16px 28px" : "16px 20px 24px", width: "100%", maxWidth: 460, maxHeight: setNarrow ? "92vh" : "90vh", overflow: "auto", border: "1px solid var(--c-br)", borderBottom: setNarrow ? "none" : "1px solid var(--c-br)", boxSizing: "border-box" }} onClick={function(e) { e.stopPropagation(); }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
             <h2 style={{ fontSize: "var(--f16)", fontWeight: 700, color: "var(--c-tx)", margin: 0 }}>Settings</h2>
             <button data-set-close aria-label="Close settings" onClick={function() { setShowSet(false); }} style={{ minWidth: 36, minHeight: 36, marginRight: -8, display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", borderRadius: 18, color: "var(--c-mut2)", cursor: "pointer", fontSize: "var(--f16)" }}>{"×"}</button>
           </div>
 
-          {/* Provider tabs */}
+          {/* ═══ AI MODEL ═══ one row while connected (tap to change); the provider set-up below it otherwise */}
+          <div style={Object.assign({}, setSec, { marginTop: 10 })}>AI model</div>
+          {!aiOpen && <button data-set-ai-summary onClick={function() { setAiOpen(true); }} style={setRowBtn}>
+            <div style={statusDot} />
+            <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{lm.on ? ((PROVIDERS.filter(function(p) { return p.id === lm.provider; })[0] || {}).label || "AI") + " · " + lm.model : "Not connected"}</span>
+            <span style={{ color: c.a, fontSize: "var(--f10)", fontWeight: 700 }}>{"Change"}</span>
+          </button>}
+          {aiOpen && <div data-set-ai>
           <div style={{ display: "flex", gap: 4, marginBottom: 14 }}>
             {PROVIDERS.map(function(p) {
               var active = prov === p.id;
@@ -12333,16 +12318,25 @@ export default function UroStudyHub() {
             </div>
           )}
 
-          {/* ═══ REASONING EFFORT — the connected model's; the tutor's AI panel has the same control ═══ */}
-          <div data-set-effort style={{ marginTop: 16, borderTop: "1px solid var(--c-br)", paddingTop: 14 }}>
-            <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-mut)", marginBottom: 4 }}>{"🧠 Reasoning effort"}</div>
+          {lm.on && <button onClick={function() { setAiOpen(false); }} style={{ width: "100%", minHeight: 36, marginTop: 4, background: "none", border: "none", color: "var(--c-mut2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{"Done"}</button>}
+          </div>}
+
+          {/* ═══ REASONING EFFORT — the connected model's (the tutor's AI panel has the same control); hidden with no model ═══ */}
+          {(lm.on || aiOpen) && <div data-set-effort style={{ marginTop: 12 }}>
+            <div style={{ fontSize: "var(--f11)", fontWeight: 700, color: "var(--c-tx)", marginBottom: 4 }}>{"Reasoning effort"}</div>
             <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 8 }}>{(lm.on ? "For " : "For your last model, ") + currentModel() + ". You can also change it from the model button in the AI Tutor."}</div>
             <EffortPicker c={c} prov={lm.provider} model={currentModel()} value={lm.effort || ""} onChange={setEffort} />
-          </div>
+          </div>}
 
-          {/* ═══ STUDY COMMITMENT ═══ */}
-          <div style={{ marginTop: 16, borderTop: "1px solid var(--c-br)", paddingTop: 14 }}>
-            <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-mut)", marginBottom: 8 }}>{"📅 Study Commitment"}</div>
+          {/* ═══ STUDY ═══ training level (moved here from the Hub), commitment, reminders (moved from Study › Plans) */}
+          <div>
+            <div style={setSec}>Study</div>
+            <div data-set-role role="radiogroup" aria-label="Training level" style={{ display: "flex", padding: 3, gap: 3, background: "var(--c-fill)", borderRadius: 11, marginBottom: 10 }}>
+              {[["resident", "Resident"], ["student", "Med student"]].map(function(o) {
+                var on = (s.role || "resident") === o[0];
+                return <button key={o[0]} data-role-opt={o[0]} role="radio" aria-checked={on} onClick={function() { setS(function(p) { return Object.assign({}, p, { role: o[0] }); }); }} style={{ flex: 1, minHeight: 36, background: on ? "var(--c-cd)" : "transparent", border: "none", borderRadius: 9, color: on ? "var(--c-tx)" : "var(--c-mut)", fontSize: "var(--f11)", fontWeight: on ? 700 : 500, cursor: "pointer", boxShadow: on ? "0 1px 3px rgba(0,0,0,0.25)" : "none" }}>{o[1]}</button>;
+              })}
+            </div>
             <div style={{ background: c.cd, borderRadius: 10, padding: 12, border: "1px solid var(--c-br)" }}>
               <div style={{ marginBottom: 10 }}>
                 <div style={{ fontSize: "var(--f10)", fontWeight: 600, color: "var(--c-tx)", marginBottom: 5 }}>Days per week</div>
@@ -12364,11 +12358,30 @@ export default function UroStudyHub() {
                 {"Study days: " + getStudyDays(s.studyDaysPerWeek).join(", ")}
               </div>
             </div>
+            {/* Reminders (browser notifications) */}
+                <div data-set-reminders style={{ marginTop: 10, background: c.cd, borderRadius: 12, padding: 12, border: "1px solid var(--c-br)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <div style={{ fontSize: "var(--f11)", fontWeight: 700, color: "var(--c-tx)" }}>{"Reminders"}</div>
+                    <button onClick={function() { if (reminderEnabled) { setReminderEnabled(false); } else { enableReminders(); } }} style={{ padding: "4px 12px", background: reminderEnabled ? "#4ade8020" : c.a + "20", border: "1px solid " + (reminderEnabled ? "#4ade8040" : c.a + "40"), borderRadius: 8, color: reminderEnabled ? "var(--a-grn)" : c.a, fontSize: "var(--f10)", cursor: "pointer", fontWeight: 600 }}>{reminderEnabled ? "✓ On" : "Enable"}</button>
+                  </div>
+                  <div style={{ fontSize: "var(--f10)", color: "var(--c-mut)", marginBottom: 8 }}>Get browser notifications at set times to stay on track.</div>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {reminderTimes.map(function(time, i) {
+                      return (
+                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 4, background: "var(--c-bg)", borderRadius: 8, padding: "4px 8px", border: "1px solid var(--c-br)" }}>
+                          <input type="time" value={time} onChange={function(e) { var nt = reminderTimes.slice(); nt[i] = e.target.value; setReminderTimes(nt); }} style={{ background: "transparent", border: "none", color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none" }} />
+                          <button onClick={function() { var nt = reminderTimes.filter(function(_, j) { return j !== i; }); setReminderTimes(nt); }} style={{ background: "none", border: "none", color: "var(--c-mut2)", cursor: "pointer", fontSize: "var(--f10)", padding: 0 }}>{"×"}</button>
+                        </div>
+                      );
+                    })}
+                    <button onClick={function() { setReminderTimes(reminderTimes.concat(["12:00"])); }} style={{ padding: "4px 10px", background: c.a + "15", border: "1px solid " + c.a + "30", borderRadius: 8, color: c.a, fontSize: "var(--f9)", cursor: "pointer" }}>+ Add Time</button>
+                  </div>
+                </div>
           </div>
 
           {/* ═══ APPEARANCE ═══ */}
-          <div data-set-appearance style={{ marginTop: 16, borderTop: "1px solid var(--c-br)", paddingTop: 14 }}>
-            <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-mut)", marginBottom: 8 }}>{"🔤 Text size"}</div>
+          <div data-set-appearance>
+            <div style={setSec}>{"Text size"}</div>
             <div role="radiogroup" aria-label="Text size" style={{ display: "flex", padding: 3, gap: 3, background: "var(--c-fill)", borderRadius: 11 }}>
               {[["compact", "Compact", 13], ["standard", "Standard", 15], ["large", "Large", 17]].map(function(o) {
                 var on = textSize === o[0];
@@ -12379,8 +12392,8 @@ export default function UroStudyHub() {
           </div>
 
           {/* ═══ FEATURE TOGGLES ═══ */}
-          <div style={{ marginTop: 16, borderTop: "1px solid var(--c-br)", paddingTop: 14 }}>
-            <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-mut)", marginBottom: 8 }}>{"⚙️ Features"}</div>
+          <div>
+            <div style={setSec}>{"Features"}</div>
             <div onClick={function() { setS(function(p) { return Object.assign({}, p, { ankiEnabled: !p.ankiEnabled }); }); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: c.cd, borderRadius: 10, cursor: "pointer", border: "1px solid var(--c-br)" }}>
               <div>
                 <div style={{ fontSize: "var(--f11)", fontWeight: 600, color: "var(--c-tx)" }}>{"📇 Anki Integration"}</div>
@@ -12393,8 +12406,8 @@ export default function UroStudyHub() {
           </div>
 
           {/* ═══ SURGILOG INTEGRATION ═══ */}
-          {opLogOn && <div style={{ marginTop: 16, borderTop: "1px solid var(--c-br)", paddingTop: 14 }}>
-            <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--a-em)", marginBottom: 6 }}>{"🔗 SurgiLog Extension"}</div>
+          {opLogOn && <div>
+            <div style={setSec}>{"SurgiLog extension"}</div>
             <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 8, lineHeight: 1.5 }}>Connect to your SurgiLog Chrome extension to push cases directly from your case log to ACGME. Find your extension ID at chrome://extensions with Developer Mode on.</div>
             <input value={s.surgilogId || ""} onChange={function(e) { setS(function(p) { return Object.assign({}, p, { surgilogId: e.target.value.trim() }); }); }} placeholder="Extension ID (e.g. abcdefghijklmnopqrstuvwxyz)" style={Object.assign({}, inputStyle, { fontFamily: "monospace", fontSize: "var(--f10)" })} />
             {s.surgilogId && (
@@ -12416,19 +12429,39 @@ export default function UroStudyHub() {
               }} style={{ width: "100%", padding: 8, background: "linear-gradient(135deg, var(--a-em), #065f46)", color: "#fff", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: "var(--f11)", marginTop: 4 }}>Test Connection</button>
             )}
           </div>}
+
+          {/* ═══ DATA ═══ import a share code (was a header button), study data and Reset (were on Study › Stats) */}
+          <div data-set-data>
+            <div style={setSec}>{"Data"}</div>
+            <button data-hdr-import onClick={function() { setShowSet(false); setImportModal(true); setImportText(""); setImportPreview(null); }} style={setRowBtn}>
+              <span style={{ color: "var(--c-mut)", display: "flex" }}>{Icon("paste", 18)}</span>
+              <span style={{ flex: 1 }}>{"Import a share code"}</span>
+              <span style={{ color: "var(--c-mut2)", fontSize: "var(--f13)" }}>{"›"}</span>
+            </button>
+            <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+              <button onClick={exportAnalyticsCSV} style={Object.assign({}, setRowBtn, { flex: 1, justifyContent: "center", marginBottom: 0 })}>{"Export CSV"}</button>
+              <button onClick={exportAnalyticsJSON} style={Object.assign({}, setRowBtn, { flex: 1, justifyContent: "center", marginBottom: 0 })}>{"Export JSON"}</button>
+            </div>
+            <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+              <button onClick={function() { setShowSet(false); setSurveyType("pre"); setShowSurvey(true); }} style={Object.assign({}, setRowBtn, { flex: 1, justifyContent: "center", marginBottom: 0, color: s.surveyPre ? "var(--a-grn)" : "var(--c-tx)" })}>{s.surveyPre ? "✓ Pre-survey" : "Pre-survey"}</button>
+              <button onClick={function() { setShowSet(false); setSurveyType("post"); setShowSurvey(true); }} style={Object.assign({}, setRowBtn, { flex: 1, justifyContent: "center", marginBottom: 0, color: s.surveyPost ? "var(--a-grn)" : "var(--c-tx)" })}>{s.surveyPost ? "✓ Post-survey" : "Post-survey"}</button>
+            </div>
+            {s.userId && <div style={{ fontSize: "var(--f8)", color: "var(--c-mut2)", margin: "2px 2px 0" }}>{"Study ID: " + s.userId}</div>}
+            <button data-set-reset onClick={function() { if (confirm("Reset all progress? This cannot be undone.")) setS(Object.assign({}, INIT)); }} style={Object.assign({}, setRowBtn, { justifyContent: "center", color: "var(--a-red0)", marginTop: 16 })}>{"Reset all progress"}</button>
+          </div>
         </div>
       </div>
     );
   }
 
-  // Memoized so parent re-renders (lecture timers, tutor updates) do not remount the modal
-  // and reset its provider tab / typed API key. A reasoning-effort change doesn't remount it either
-  // (that would jump the modal back to the top): its picker keeps its own copy of the value.
-  var lmNoEffort = Object.assign({}, lm); delete lmNoEffort.effort;
-  var lmSig = JSON.stringify(lmNoEffort);
-  var settingsOverlay = useMemo(function() {
-    return showSet ? React.createElement(SettingsModal, null) : null;
-  }, [showSet, lmSig]);
+  // SettingsModal is redefined on every render, so rendering it directly would remount it each time (resetting the
+  // provider tab, a typed API key and the scroll). It used to be memoized instead, which froze it: a tap on "6 days"
+  // saved but kept showing "4". Now one stable component (SettingsHost) calls the latest SettingsModal: it re-renders
+  // with the app and keeps its state and scroll.
+  var settingsImpl = useRef(null);
+  settingsImpl.current = SettingsModal;
+  var SettingsHost = useMemo(function() { return function SettingsHost() { return settingsImpl.current(); }; }, []);
+  var settingsOverlay = showSet ? <SettingsHost /> : null;
 
   // ═══ HEADER ═══
   // iOS-style bar: back chevron, a plain title, round icon buttons; underneath, one status strip
@@ -12442,6 +12475,20 @@ export default function UroStudyHub() {
   // Tutor toolbar buttons: one size everywhere (36px; 40px on touch screens via .ush-tbar), tinted when on.
   // hex = the 6-digit accent for the "on" state (alpha gets appended); txt = its text colour.
   var tutBtn = function(on, hex, txt) { return { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 36, padding: "0 13px", background: on ? (hex || c.a) + "1f" : c.cd, border: "1px solid " + (on ? (hex || c.a) + "70" : "var(--c-br)"), borderRadius: 11, cursor: "pointer", color: on ? (txt || hex || c.a) : "var(--c-tx2)", fontSize: "var(--f12)", fontWeight: on ? 700 : 600, whiteSpace: "nowrap", flexShrink: 0 }; };
+  // Sub-tab bars (Study, Anki, Guide): one look everywhere — plain text (no emoji), 44px tall, a line under the active tab;
+  // the bar scrolls sideways if a big text size makes it too wide.
+  var subBar = { display: "flex", borderBottom: "1px solid var(--c-sep)", padding: "0 4px", background: c.bg, position: "sticky", top: 0, zIndex: 10, overflowX: "auto" };
+  var subTab = function(on) { return { flex: "1 0 auto", minHeight: 44, padding: "0 10px", background: "none", border: "none", borderBottom: "2px solid " + (on ? c.a : "transparent"), fontSize: "var(--f11)", fontWeight: on ? 700 : 500, color: on ? c.a : "var(--c-mut2)", cursor: "pointer", whiteSpace: "nowrap" }; };
+  // Topic rows (Schedule, Hub › This week): a round check that marks the topic done or not done; the row itself opens it
+  var doneCheck = function(isDone, key, med) {
+    return (
+      <button data-done-check={key} aria-label={isDone ? "Mark not done" : "Mark done"} aria-pressed={isDone} title={isDone ? "Done · tap to undo" : "Mark done"} onClick={function(e) { e.stopPropagation(); if (isDone) unmarkDone(key, med); else markDone(key, med); }} style={{ width: 40, height: 40, flexShrink: 0, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ width: 24, height: 24, borderRadius: 12, border: "2px solid " + (isDone ? "var(--a-grn2)" : "var(--c-br2)"), background: isDone ? "var(--a-grn2)" : "transparent", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, boxSizing: "border-box" }}>{isDone ? "✓" : ""}</span>
+      </button>
+    );
+  };
+  // Grouped-list section label (Settings, Plans, Links …): small caps-style grey, like iOS
+  var secLabel = { fontSize: "var(--f9)", fontWeight: 700, color: "var(--c-mut2)", textTransform: "uppercase", letterSpacing: ".04em", margin: "18px 4px 6px" };
   var xpPct = nRank ? Math.max(0, Math.min(100, (s.xp - rank.minXP) / (nRank.minXP - rank.minXP) * 100)) : 100;
   // The interrupted-lecture banner: floating on the other pages; in the Tutor column (inline) so it doesn't cover the toolbar
   function resumeBanner(inline) {
@@ -12462,7 +12509,11 @@ export default function UroStudyHub() {
   var header = (
     <div data-ush-header className={page === "chat" ? "ush-wide" : undefined} style={{ padding: page === "chat" ? "8px 14px 8px" : "12px 16px 10px", borderBottom: "1px solid var(--c-sep)", width: "100%", maxWidth: 820, margin: "0 auto", flexShrink: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {/* Tab roots get no back chevron while the Hub is in the tab bar (iOS: "<" is for pushed views only).
+            The inner line is an anchor a host text-swaps: keep it verbatim. */}
+        {navHas("hub") ? null : <React.Fragment>
         {page !== "hub" && !TUTOR_APP && <button aria-label="Back to Hub" title="Back to Hub" onClick={function() { setPage("hub"); }} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 36, marginLeft: -6, background: "none", border: "none", cursor: "pointer", color: c.a, padding: 0, flexShrink: 0 }}>{Icon("back", 26, 2.3)}</button>}
+        </React.Fragment>}
         <h1 onClick={handleAdminTap} style={{ flex: 1, minWidth: 0, margin: 0, fontSize: page === "chat" ? 22 : 26, fontWeight: 700, lineHeight: 1.2, color: "var(--c-tx0)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: "default", userSelect: "none" }}>{hdrTitle}</h1>
         {isAdmin && <span onClick={function() { setShowAdmin(true); }} style={{ fontSize: "var(--f8)", color: "var(--a-or2)", cursor: "pointer", padding: "3px 7px", background: "#f9731618", borderRadius: 6, fontWeight: 700, flexShrink: 0 }}>ADMIN</span>}
         {page === "chat" && !TUTOR_APP && ff.gamification !== false && (
@@ -12472,14 +12523,13 @@ export default function UroStudyHub() {
             <span title="Tokens" style={Object.assign({}, hdrChip, { color: "var(--a-am)" })}>{"🪙 " + (s.tokens || 0)}</span>
           </div>
         )}
-        {!TUTOR_APP && <button data-hdr-import aria-label="Import a share code" title="Import a share code" onClick={function() { setImportModal(true); setImportText(""); setImportPreview(null); }} style={hdrBtn}>{Icon("paste", 19)}</button>}
         {TUTOR_APP && <button data-tutor-full aria-label="Open the full UroStudy Hub" title="Open the full UroStudy Hub" onClick={function() { window.location.href = window.location.pathname; }} style={hdrBtn}>{Icon("home", 19)}</button>}
         <button aria-label={lightMode ? "Dark mode" : "Light mode"} title={lightMode ? "Switch to dark mode" : "Switch to light mode (easier on e-ink readers)"} onClick={toggleLightMode} style={hdrBtn}>{Icon(lightMode ? "moon" : "sun", 19)}</button>
         <button aria-label="Settings" title="Settings" onClick={function() { setShowSet(true); }} style={hdrBtn}>{Icon("gear", 20, 1.6)}</button>
       </div>
-      {/* Status strip (rank + XP, streak, coins, tokens). Not on the Tutor: there the chips sit in the title row
-          (wide screens) so the chat keeps its height. */}
-      {ff.gamification !== false && page !== "chat" && (
+      {/* Status strip (rank + XP, streak, coins, tokens): on the Hub only, so every other page starts with its content.
+          The Tutor keeps its chips in the title row (wide screens). Import a share code lives in Settings. */}
+      {ff.gamification !== false && page === "hub" && (
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10 }}>
           <div title={nRank ? (nRank.minXP - s.xp) + " XP to " + nRank.icon + " " + nRank.name : "Top rank"} style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 4 }}>
@@ -12506,7 +12556,7 @@ export default function UroStudyHub() {
       {NAV_TABS.map(function(v) {
         var on = page === v.id;
         return (
-          <button key={v.id} data-nav={v.id} aria-current={on ? "page" : undefined} onClick={function() { if (v.id === "games") { logFeatureUse("opened_games"); setShowGame("select"); } else { setPage(v.id); } }} style={{ flex: "1 1 0", minWidth: 0, maxWidth: 96, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: on ? c.a : "var(--c-mut2)", padding: "3px 0" }}>
+          <button key={v.id} data-nav={v.id} aria-current={on ? "page" : undefined} onClick={function() { if (v.id === "games") { logFeatureUse("opened_games"); setShowGame("select"); } else { if (v.id === "refs" && page === "refs") setRefCard(null); setPage(v.id); } }} style={{ flex: "1 1 0", minWidth: 0, maxWidth: 96, background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: on ? c.a : "var(--c-mut2)", padding: "3px 0" }}>
             {Icon(v.ic, 25, on ? 2.1 : 1.7)}
             <span style={{ fontSize: "var(--f8)", fontWeight: on ? 700 : 500, letterSpacing: "0.01em" }}>{v.l}</span>
           </button>
@@ -13265,14 +13315,7 @@ export default function UroStudyHub() {
             </div>
           )}
 
-          {/* Role badge — tap to switch */}
-          {s.role && (
-            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}>
-              <button onClick={function() { setS(function(p) { return Object.assign({}, p, { role: p.role === "resident" ? "student" : "resident" }); }); }} style={{ background: s.role === "student" ? "#4ade8012" : c.a + "12", border: "1px solid " + (s.role === "student" ? "#4ade8030" : c.a + "30"), borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontSize: "var(--f9)", fontWeight: 700, color: s.role === "student" ? "var(--a-grn)" : c.a }}>
-                {s.role === "student" ? "🎓 Student" : "🩺 Resident"} <span style={{ color: "var(--c-br2)", fontWeight: 400 }}>tap to switch</span>
-              </button>
-            </div>
-          )}
+          {/* Role (Resident / Student): switched in Settings › You */}
 
           {/* DEVICE PICKER — shows once after role is set */}
           {s.role && !s.devicePref && (
@@ -13309,56 +13352,54 @@ export default function UroStudyHub() {
             var hours = new Date().getHours();
             var greeting = hours < 12 ? "Good morning" : hours < 17 ? "Good afternoon" : "Good evening";
             var tasks = [];
-            var iseSum = iseTodaySummary(ise, iseToday);
+            var iseSum = sprintTabOn ? iseTodaySummary(ise, iseToday) : null;  // residents only
             if (iseSum) tasks.push({ icon: "🎯", text: iseSum.hub, col: iseSum.state === "behind" ? "var(--a-red0)" : c.a, big: true, action: function() { if (iseSum.state === "behind") setIseAutoShuffle(true); setPage("tracker"); setTView("ise"); } });
-            if (dueData.overdue.length > 0) tasks.push({ icon: "🔴", text: dueData.overdue.length + " overdue topic" + (dueData.overdue.length > 1 ? "s" : "") + " need review", col: "#ef4444" });
-            if (dueData.due.length > 0) tasks.push({ icon: "🟡", text: dueData.due.length + " topic" + (dueData.due.length > 1 ? "s" : "") + " due for review", col: "#fbbf24" });
+            if (dueData.overdue.length > 0) tasks.push({ icon: "🔴", text: dueData.overdue.length + " overdue topic" + (dueData.overdue.length > 1 ? "s" : "") + " need review", col: "var(--a-red)" });
+            if (dueData.due.length > 0) tasks.push({ icon: "🟡", text: dueData.due.length + " topic" + (dueData.due.length > 1 ? "s" : "") + " due for review", col: "var(--a-am)" });
             if (s.ankiEnabled !== false && (s.ankiCards || []).length > 0) {
               // Cards in the app: the queue is the to-do (an empty queue means done, whatever the goal says)
               if (ankiHubDue > 0) tasks.push({ icon: "📇", text: ankiHubDue + " card" + (ankiHubDue === 1 ? "" : "s") + " to review · " + ankiTodayN + "/" + (s.ankiReviewGoal || 50) + " today", col: "#fb923c", big: false, action: function() { setPage("anki"); setAnkiTab("study"); } });
-            } else if (s.ankiEnabled !== false && !ankiDone) tasks.push({ icon: "📇", text: "Anki: " + ankiTodayN + "/" + (s.ankiReviewGoal || 50) + " reviews", col: "#fb923c" });
-            if (next) tasks.push({ icon: "📚", text: "Next new topic: " + next.t, col: c.a });
-            if (weakList.length > 0) tasks.push({ icon: "⚠️", text: "Weakest: " + weakList[0].cat + " (" + weakList[0].pct + "%)", col: "#f97316" });
+            }
+            if (weakList.length > 0) tasks.push({ icon: "⚠️", text: "Weakest: " + weakList[0].cat + " (" + weakList[0].pct + "%)", col: "var(--a-or2)" });
             var schedStatus = getScheduleStatus();
             // During the last 8 weeks of an In-Service sprint the sprint has its own catch-up; skip the Core reorganize nag
             var iseSprintOn = !!(iseSum && ise.cfg && ise.cfg.exam && iseDiff(iseToday, ise.cfg.exam) <= 56);
-            if (!iseSprintOn && (schedStatus.status === "behind" || schedStatus.status === "far_behind")) tasks.push({ icon: "📅", text: schedStatus.topicsBehind + " topics behind pace — tap to reorganize", col: "#f97316", action: function() { setPage("tracker"); setTView("schedule"); setShowReorg(true); } });
+            if (!iseSprintOn && (schedStatus.status === "behind" || schedStatus.status === "far_behind")) tasks.push({ icon: "📅", text: schedStatus.topicsBehind + " topics behind pace · reorganize", col: "var(--a-or2)", action: function() { setPage("tracker"); setTView("schedule"); setShowReorg(true); } });
             return (
-              <div style={{ background: "linear-gradient(135deg, " + c.cd + ", var(--c-bg))", borderRadius: 14, padding: 14, marginBottom: 12, border: "1px solid " + c.a + "22" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div data-hub-today style={{ background: c.cd, borderRadius: 14, padding: 14, marginBottom: 12, border: "1px solid var(--c-br)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                   <div>
                     <div style={{ fontSize: "var(--f14)", fontWeight: 800, color: "var(--c-tx)" }}>{greeting}</div>
-                    <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)" }}>{streak > 0 ? streak + " day streak 🔥" + (streakMult > 1 ? " (" + streakMult + "x)" : "") + " | " : ""}{pct}% complete | {s.tokens || 0} tokens</div>
+                    <div style={{ fontSize: "var(--f10)", color: "var(--c-mut2)" }}>{pct + "% of your plan done"}</div>
                   </div>
-                  <div style={{ display: "flex", gap: 4 }}>
-                    {[{ v: String(totalDue), l: "Due", col: totalDue > 0 ? "#fbbf24" : "#4ade80" }, { v: String(s.tokens || 0), l: "🪙", col: "#fbbf24" }].map(function(x, i) {
-                      return (
-                        <div key={i} style={{ background: "var(--c-bg)", borderRadius: 8, padding: "4px 8px", textAlign: "center", border: "1px solid var(--c-br)" }}>
-                          <div style={{ fontSize: "var(--f13)", fontWeight: 800, color: x.col }}>{x.v}</div>
-                          <div style={{ fontSize: "var(--f7)", color: "var(--c-mut2)" }}>{x.l}</div>
-                        </div>
-                      );
-                    })}
+                  <div title="Topics due for review" style={{ background: "var(--c-fill2)", borderRadius: 10, padding: "4px 10px", textAlign: "center", minWidth: 44 }}>
+                    <div style={{ fontSize: "var(--f13)", fontWeight: 800, color: totalDue > 0 ? "var(--a-am)" : "var(--a-grn)", fontVariantNumeric: "tabular-nums" }}>{totalDue}</div>
+                    <div style={{ fontSize: "var(--f8)", color: "var(--c-mut2)" }}>due</div>
                   </div>
                 </div>
-                {/* Quick Start Button */}
+                {/* The one primary action: the next topic (the old "Up Next" card and "Next new topic" line said the same) */}
                 {next && (
-                  <button onClick={function() { goStudyTopic(next.t); }} style={{ width: "100%", padding: "10px 16px", background: c.a, border: "none", borderRadius: 10, color: "#fff", fontSize: "var(--f12)", fontWeight: 800, cursor: "pointer", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 4px 16px " + c.a + "44" }}>{"▶ Start Studying: " + next.t}</button>
+                  <button data-hub-start onClick={function() { goStudyTopic(next.t); }} style={{ width: "100%", minHeight: 52, padding: "8px 16px", background: c.a, border: "none", borderRadius: 12, color: "#fff", cursor: "pointer", marginBottom: tasks.length ? 8 : 0, display: "flex", alignItems: "center", gap: 10, textAlign: "left" }}>
+                    <span style={{ fontSize: "var(--f12)" }}>{"▶"}</span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: "block", fontSize: "var(--f12)", fontWeight: 800 }}>{"Start studying"}</span>
+                      <span style={{ display: "block", fontSize: "var(--f10)", opacity: 0.85, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{next.t}</span>
+                    </span>
+                  </button>
                 )}
                 {tasks.length > 0 ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div style={{ display: "flex", flexDirection: "column" }}>
                     {tasks.map(function(task, ti) {
                       return (
-                        <div key={ti} data-ise={task.big ? "hub-task" : undefined} style={{ display: "flex", alignItems: "center", gap: 8, padding: task.big ? "6px 10px" : "4px 0", minHeight: (task.action || (task.icon === "📚" && next)) ? 36 : undefined, boxSizing: "border-box", border: task.big ? "2px solid " + (task.col === "var(--a-red0)" ? "var(--a-red0)" : "var(--c-br2)") : "none", borderRadius: task.big ? 8 : 0, cursor: (task.action || (task.icon === "📚" && next)) ? "pointer" : "default" }} onClick={function() { if (task.action) task.action(); else if (task.icon === "📚" && next) goStudyTopic(next.t); }}>
-                          <span style={{ fontSize: "var(--f11)" }}>{task.icon}</span>
-                          <span style={{ fontSize: (task.action || (task.icon === "📚" && next)) ? 11 : 10, color: task.col, fontWeight: task.big ? 700 : 500 }}>{task.text}</span>
+                        <div key={ti} data-ise={task.big ? "hub-task" : undefined} style={{ display: "flex", alignItems: "center", gap: 8, padding: task.big ? "6px 10px" : "4px 2px", minHeight: task.action ? 40 : 30, boxSizing: "border-box", border: task.big ? "2px solid " + (task.col === "var(--a-red0)" ? "var(--a-red0)" : "var(--c-br2)") : "none", borderRadius: task.big ? 10 : 0, marginTop: task.big ? 4 : 0, cursor: task.action ? "pointer" : "default" }} onClick={function() { if (task.action) task.action(); }}>
+                          <span style={{ fontSize: "var(--f11)", width: 20, textAlign: "center", flexShrink: 0 }}>{task.icon}</span>
+                          <span style={{ flex: 1, minWidth: 0, fontSize: "var(--f11)", color: task.col, fontWeight: task.big ? 700 : 500 }}>{task.text}</span>
+                          {task.action && <span style={{ color: "var(--c-mut2)", fontSize: "var(--f13)", flexShrink: 0 }}>{"›"}</span>}
                         </div>
                       );
                     })}
                   </div>
-                ) : (
-                  <div style={{ fontSize: "var(--f11)", color: "var(--a-grn)", fontWeight: 600 }}>All caught up! Great work today.</div>
-                )}
+                ) : (!next && <div style={{ fontSize: "var(--f11)", color: "var(--a-grn)", fontWeight: 600 }}>All caught up! Great work today.</div>)}
               </div>
             );
           })()}
@@ -13377,7 +13418,7 @@ export default function UroStudyHub() {
                 <div>
                   <div style={{ display: "flex", gap: 3, marginBottom: 5, justifyContent: "center" }}>
                     {[15, 25, 45].map(function(m) {
-                      return <button key={m} onClick={function(e) { e.stopPropagation(); setPomoDuration(m); setPomoTime(m * 60); }} style={{ padding: "2px 7px", background: pomoDuration === m ? c.a + "30" : "var(--c-cd)", border: "1px solid " + (pomoDuration === m ? c.a + "50" : "var(--c-br)"), borderRadius: 4, color: pomoDuration === m ? c.a : "var(--c-mut2)", fontSize: "var(--f8)", cursor: "pointer" }}>{m}m</button>;
+                      return <button key={m} onClick={function(e) { e.stopPropagation(); setPomoDuration(m); setPomoTime(m * 60); }} style={{ minHeight: 30, padding: "0 10px", background: pomoDuration === m ? c.a + "1f" : "var(--c-fill2)", border: "none", borderRadius: 8, color: pomoDuration === m ? c.a : "var(--c-mut)", fontSize: "var(--f9)", fontWeight: pomoDuration === m ? 700 : 500, cursor: "pointer" }}>{m}m</button>;
                     })}
                   </div>
                   <button
@@ -13386,11 +13427,8 @@ export default function UroStudyHub() {
                     aria-label={"Start a " + pomoDuration + "-minute focus session"}
                     title={"Start a " + pomoDuration + "-minute focus session"}
                     onClick={function(e) { e.stopPropagation(); startPomo(); }}
-                  >
-                    <span aria-hidden="true" style={{ fontSize: "var(--f15)", lineHeight: 1 }}>{"🍅"}</span>
-                    <span>{"Start Focus"}</span>
-                    <span className="ush-pomo-start-mins">{pomoDuration + "m"}</span>
-                  </button>
+                    style={{ background: c.a }}
+                  >{"Start focus · " + pomoDuration + "m"}</button>
                 </div>
               )}
               {pomoState === "work" && (
@@ -13411,80 +13449,43 @@ export default function UroStudyHub() {
             </div>
 
             {/* Study Check-in */}
-            <div style={{ background: c.cd, borderRadius: 12, padding: 12, border: "1px solid #fbbf2433", display: "flex", flexDirection: "column", gap: 5 }}>
-              <div style={{ fontSize: "var(--f10)", fontWeight: 700, color: "var(--a-am)" }}>{"🪙 Daily Check-in"}</div>
+            <div style={{ background: c.cd, borderRadius: 12, padding: 12, border: "1px solid var(--c-br)", display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ fontSize: "var(--f10)", fontWeight: 700, color: "var(--c-mut)" }}>{"Check-in"}</div>
               {/* Anki review progress */}
-              {s.ankiEnabled !== false && <div style={{ background: "var(--c-cd)", borderRadius: 8, padding: 6 }}>
-                <div style={{ fontSize: "var(--f8)", color: "var(--c-mut)", marginBottom: 3 }}>{"Anki Reviews today"}</div>
+              {s.ankiEnabled !== false && <div>
+                <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 4 }}>{"Anki reviews today"}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <div style={{ flex: 1, height: 5, background: "var(--c-bg)", borderRadius: 3, overflow: "hidden" }}>
+                  <div style={{ flex: 1, height: 5, background: "var(--c-fill)", borderRadius: 3, overflow: "hidden" }}>
                     <div style={{ height: "100%", width: Math.min(100, Math.round((((s.ankiDays || {})[ankiDayKey(Date.now())] || 0) / (s.ankiReviewGoal || 50)) * 100)) + "%", background: ((s.ankiDays || {})[ankiDayKey(Date.now())] || 0) >= (s.ankiReviewGoal || 50) ? "var(--a-grn)" : "var(--a-am)", transition: "width 0.3s" }} />
                   </div>
-                  <span style={{ fontSize: "var(--f8)", color: "var(--c-mut)", minWidth: 35 }}>{((s.ankiDays || {})[ankiDayKey(Date.now())] || 0)}/{s.ankiReviewGoal || 50}</span>
+                  <span style={{ fontSize: "var(--f9)", color: "var(--c-mut)", minWidth: 35, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{((s.ankiDays || {})[ankiDayKey(Date.now())] || 0)}/{s.ankiReviewGoal || 50}</span>
                 </div>
-                <div style={{ display: "flex", gap: 3, marginTop: 4 }}>
+                <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
                   {[10, 25, 50].map(function(n) {
-                    return <button key={n} onClick={function() { logAnkiReviews(n); }} style={{ flex: 1, padding: "2px 0", background: "var(--c-bg)", border: "1px solid var(--c-br)", borderRadius: 3, color: "var(--c-mut)", fontSize: "var(--f7)", cursor: "pointer" }}>+{n}</button>;
+                    return <button key={n} onClick={function() { logAnkiReviews(n); }} style={{ flex: 1, minHeight: 30, padding: 0, background: "var(--c-fill2)", border: "none", borderRadius: 8, color: "var(--c-tx2)", fontSize: "var(--f9)", fontWeight: 600, cursor: "pointer" }}>+{n}</button>;
                   })}
                 </div>
               </div>}
-              <button onClick={function() { earnTokens("reading", "Reading session"); }} style={{ padding: 5, background: "#3b82f615", border: "1px solid #3b82f630", borderRadius: 6, color: "var(--a-blu)", fontSize: "var(--f9)", cursor: "pointer", fontWeight: 600 }}>{"📖 Reading (+2 🪙)"}</button>
-              <button onClick={function() { earnTokens("sasp", "SASP questions"); }} style={{ padding: 5, background: "#a78bfa15", border: "1px solid #a78bfa30", borderRadius: 6, color: "var(--a-vio)", fontSize: "var(--f9)", cursor: "pointer", fontWeight: 600 }}>{"📝 SASP (+3 🪙)"}</button>
+              <button onClick={function() { earnTokens("reading", "Reading session"); }} style={{ minHeight: 34, padding: "0 10px", background: "var(--c-fill2)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", cursor: "pointer", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between" }}><span>{"Did a reading"}</span><span style={{ color: "var(--a-am)" }}>{"+2"}</span></button>
+              <button onClick={function() { earnTokens("sasp", "SASP questions"); }} style={{ minHeight: 34, padding: "0 10px", background: "var(--c-fill2)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", cursor: "pointer", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between" }}><span>{"Did SASP Qs"}</span><span style={{ color: "var(--a-am)" }}>{"+3"}</span></button>
             </div>
           </div>
 
-          {/* Row 3: Up next card — click to start studying */}
-          {next && (
-            <div style={{ background: c.cd, border: "1px solid " + c.a + "33", borderRadius: 12, padding: 12, marginBottom: 12, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={function() { goStudyTopic(next.t); }}>
-              <span style={{ fontSize: 20 }}>{PHASES[cPh].icon}</span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: "var(--f8)", color: "var(--c-mut2)", textTransform: "uppercase", letterSpacing: ".5px", fontWeight: 600 }}>Up Next — Tap to study</div>
-                <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-tx)" }}>{next.t}</div>
-                <div style={{ fontSize: "var(--f9)", color: "var(--c-mut)" }}>{PHASES[cPh].name} — {next.cat}</div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <button onClick={function(e) { e.stopPropagation(); goStudyTopic(next.t); }} style={{ padding: "6px 12px", background: c.a, border: "none", borderRadius: 8, color: "#fff", fontSize: "var(--f9)", cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap" }}>{"▶ Study Now"}</button>
-                <button onClick={function(e) { e.stopPropagation(); markDone(next.key); }} style={{ padding: "4px 12px", background: c.a + "15", border: "1px solid " + c.a + "30", borderRadius: 8, color: c.a, fontSize: "var(--f8)", cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap" }}>{"✓ Mark Done"}</button>
-              </div>
-            </div>
-          )}
-
           {/* Row 4: This Week */}
           <div style={{ background: c.cd, borderRadius: 12, border: "1px solid var(--c-br)", marginBottom: 12, overflow: "hidden" }}>
-            <div style={{ padding: "8px 12px", fontSize: "var(--f11)", fontWeight: 700, color: c.a, borderBottom: "1px solid var(--c-cd)", display: "flex", justifyContent: "space-between" }}>
-              <span>This Week</span>
+            <div style={{ padding: "8px 12px", fontSize: "var(--f11)", fontWeight: 700, color: "var(--c-tx)", borderBottom: "1px solid var(--c-sep)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span>This week</span>
               <button onClick={function() { setPage("tracker"); setTView("schedule"); }} style={{ background: "none", border: "none", color: "var(--c-mut2)", fontSize: "var(--f9)", cursor: "pointer" }}>View all ›</button>
             </div>
             {thisWeek.length > 0 ? thisWeek.slice(0, 5).map(function(it, di) {
               return (
-                <div key={di} style={{ display: "flex", alignItems: "center", padding: "7px 12px", borderBottom: di < Math.min(thisWeek.length, 5) - 1 ? "1px solid var(--c-cd-15)" : "none", gap: 6, cursor: "pointer" }} onClick={function() { if (!s.done[it.key]) goStudyTopic(it.t); }}>
-                  <div style={{ fontSize: "var(--f7)", color: "var(--c-br2)", minWidth: 36, textTransform: "uppercase", letterSpacing: ".5px", fontWeight: 600 }}>{studyDays[di] || "+"}</div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: "var(--f10)", fontWeight: 500, color: s.done[it.key] ? "var(--a-grn)" : "var(--c-tx)", textDecoration: s.done[it.key] ? "line-through" : "none" }}>{it.t}{!s.done[it.key] ? " ▶" : ""}</div>
-                  </div>
-                  {!s.done[it.key] && <button onClick={function(e) { e.stopPropagation(); markDone(it.key); }} style={{ padding: "3px 8px", background: c.a + "15", border: "1px solid " + c.a + "30", borderRadius: 4, color: c.a, fontSize: "var(--f8)", cursor: "pointer", fontWeight: 600 }}>Done</button>}
-                  {s.done[it.key] && <span style={{ fontSize: "var(--f8)", color: "var(--a-grn)" }}>✓</span>}
+                <div key={di} data-week-row={it.key} style={{ display: "flex", alignItems: "center", padding: "2px 4px 2px 12px", minHeight: 46, borderBottom: di < Math.min(thisWeek.length, 5) - 1 ? "1px solid var(--c-sep)" : "none", gap: 8, cursor: "pointer" }} onClick={function() { if (!s.done[it.key]) goStudyTopic(it.t); }}>
+                  <div style={{ fontSize: "var(--f8)", color: "var(--c-mut2)", width: 32, flexShrink: 0, textTransform: "uppercase", letterSpacing: ".5px", fontWeight: 600 }}>{(studyDays[di] || "+").substring(0, 3)}</div>
+                  <div style={{ flex: 1, minWidth: 0, fontSize: "var(--f11)", fontWeight: 500, color: s.done[it.key] ? "var(--c-mut2)" : "var(--c-tx)", textDecoration: s.done[it.key] ? "line-through" : "none" }}>{it.t}</div>
+                  {doneCheck(!!s.done[it.key], it.key)}
                 </div>
               );
             }) : <div style={{ padding: 14, textAlign: "center", color: "var(--a-grn)", fontSize: "var(--f11)" }}>All done this week!</div>}
-          </div>
-
-          {/* Row 5: Phase progress chips */}
-          <div style={{ display: "flex", gap: 3, marginBottom: 12, overflowX: "auto", paddingBottom: 2 }}>
-            {PHASES.map(function(ph, pi) {
-              var pt = FLAT.filter(function(f) { return f.phase === pi; });
-              var dn = pt.filter(function(f) { return !!s.done[f.key]; }).length;
-              var pc = Math.round(dn / pt.length * 100);
-              return (
-                <div key={pi} style={{ flex: "0 0 auto", padding: "5px 7px", background: c.cd, borderRadius: 8, border: "1px solid " + (pi === cPh ? c.a + "55" : "var(--c-br-33)"), textAlign: "center", minWidth: 44 }}>
-                  <div style={{ fontSize: "var(--f12)" }}>{ph.icon}</div>
-                  <div style={{ fontSize: "var(--f7)", color: pi === cPh ? c.a : "var(--c-mut2)", fontWeight: pi === cPh ? 700 : 400 }}>P{pi + 1}</div>
-                  <div style={{ height: 2, background: c.bg, borderRadius: 1, marginTop: 2, overflow: "hidden" }}>
-                    <div style={{ height: "100%", width: pc + "%", background: pc === 100 ? "var(--a-grn2)" : c.a }} />
-                  </div>
-                </div>
-              );
-            })}
           </div>
 
           {/* Row 6: Activity heatmap */}
@@ -13498,7 +13499,7 @@ export default function UroStudyHub() {
               var key = localYmd(dd);
               var entry = hm[key];
               var val = entry ? entry.total : 0;
-              var bg = val === 0 ? "var(--c-cd)" : val <= 2 ? "#164e3f" : val <= 4 ? "#166534" : val <= 7 ? "#15803d" : "var(--a-grn2)";
+              var bg = val === 0 ? "var(--c-fill)" : val <= 2 ? "#164e3f" : val <= 4 ? "#166534" : val <= 7 ? "#15803d" : "var(--a-grn2)";
               cells.push({ key: key, val: val, bg: bg, day: dd.getDay(), types: entry ? entry.types : {} });
             }
             var weeks = [];
@@ -13522,7 +13523,10 @@ export default function UroStudyHub() {
                     return (
                       <div key={wi} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         {wk.map(function(cell) {
-                          return <div key={cell.key} style={{ width: 9, height: 9, borderRadius: 2, background: cell.bg, cursor: "pointer" }} onMouseEnter={function(e) {
+                          return <div key={cell.key} style={{ width: 9, height: 9, borderRadius: 2, background: cell.bg, cursor: "pointer" }} onClick={function(e) {
+                            var rect = e.currentTarget.getBoundingClientRect();
+                            setHeatHover(heatHover && heatHover.key === cell.key ? null : { key: cell.key, val: cell.val, types: cell.types, x: rect.left + rect.width / 2, y: rect.top });
+                          }} onMouseEnter={function(e) {
                             var rect = e.currentTarget.getBoundingClientRect();
                             setHeatHover({ key: cell.key, val: cell.val, types: cell.types, x: rect.left + rect.width / 2, y: rect.top });
                           }} />;
@@ -13549,7 +13553,7 @@ export default function UroStudyHub() {
                 )}
                 <div style={{ display: "flex", gap: 6, marginTop: 4, fontSize: "var(--f7)", color: "var(--c-br2)", alignItems: "center" }}>
                   <span>Less</span>
-                  {["var(--c-cd)", "#164e3f", "#166534", "#15803d", "var(--a-grn2)"].map(function(bg2, i) {
+                  {["var(--c-fill)", "#164e3f", "#166534", "#15803d", "var(--a-grn2)"].map(function(bg2, i) {
                     return <div key={i} style={{ width: 7, height: 7, borderRadius: 2, background: bg2 }} />;
                   })}
                   <span>More</span>
@@ -13559,34 +13563,19 @@ export default function UroStudyHub() {
             );
           })()}
 
-          {/* Row 7: Quick links */}
-          <div style={{ display: "flex", gap: 5, overflowX: "auto", paddingBottom: 4 }}>
-            {[
-              { l: "AUA SASP", u: "https://www.auanet.org/education/educational-programs/self-assessment-study-program", i: "📝" },
-              { l: "Core Curric", u: "https://university.auanet.org/core-curriculum", i: "📚" },
-              { l: "Open Anki", u: "anki://", i: "🧠" },
-              { l: "LM Studio", u: "lmstudio://", i: "🤖" },
-            ].map(function(lk, i) {
-              return (
-                <a key={i} href={lk.u} target="_blank" rel="noopener noreferrer" style={{ flex: "0 0 auto", display: "flex", alignItems: "center", gap: 4, padding: "6px 12px", background: c.cd, borderRadius: 8, border: "1px solid var(--c-br)", textDecoration: "none", fontSize: "var(--f10)", color: "var(--c-mut)", cursor: "pointer", fontWeight: 500 }}>
-                  <span>{lk.i}</span>{lk.l}
-                </a>
-              );
-            })}
-          </div>
         </div>
       )}
 
       {/* ═══ TRACKER ═══ */}
       {page === "tracker" && (
         <div style={{ padding: "0 0 80px" }}>
-          <div style={{ display: "flex", borderBottom: "1px solid " + c.cd, padding: "0 2px", background: c.bg, position: "sticky", top: 0, zIndex: 10, overflowX: "auto" }}>
+          <div style={subBar}>
             {/* The In-Service Exam sprint has its own tab (it used to open only from a card in Plans); not for students */}
-            {[{ id: "schedule", i: "📅", l: "Schedule" }, sprintTabOn && { id: "ise", i: "🎯", l: "Sprint" }, { id: "plans", i: "🗂", l: "Plans" }, { id: "curriculum", i: "📚", l: "Core" }, opLogOn && { id: "oplog", i: "🔗", l: "Op Log" }, { id: "stats", i: "📈", l: "Stats" }].filter(Boolean).map(function(v) {
+            {[{ id: "schedule", l: "Schedule" }, sprintTabOn && { id: "ise", l: "Sprint" }, { id: "plans", l: "Plans" }, { id: "curriculum", l: "Core" }, opLogOn && { id: "oplog", l: "Op Log" }, { id: "stats", l: "Stats" }].filter(Boolean).map(function(v) {
               var on = tView === v.id || (v.id === "plans" && tView === "ise" && !sprintTabOn);
               return (
-                <button key={v.id} data-tview={v.id} onClick={function() { setTView(v.id); }} style={{ flex: 1, padding: "9px 4px", background: "none", border: "none", fontSize: "var(--f9)", cursor: "pointer", color: on ? c.a : "var(--c-mut2)", borderBottom: on ? "2px solid " + c.a : "2px solid transparent", fontWeight: on ? 700 : 400, whiteSpace: "nowrap" }}>
-                  {v.i} {v.l}
+                <button key={v.id} data-tview={v.id} onClick={function() { setTView(v.id); }} style={subTab(on)}>
+                  {v.l}
                 </button>
               );
             })}
@@ -13595,18 +13584,8 @@ export default function UroStudyHub() {
             {/* Plans Tab */}
             {tView === "plans" && (
               <div>
-                {/* Active plan indicator */}
-                <div style={{ background: c.cd, borderRadius: 12, padding: 14, marginBottom: 14, border: "1px solid " + c.a + "33" }}>
-                  <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", textTransform: "uppercase", letterSpacing: ".5px", fontWeight: 600, marginBottom: 4 }}>Active Study Plan</div>
-                  <div style={{ fontSize: "var(--f14)", fontWeight: 800, color: c.a }}>{onSubi ? "Sub-I Rotation Schedule" : activePlan ? activePlan.name : "AUA Core Curriculum"}</div>
-                  <div style={{ fontSize: "var(--f10)", color: "var(--c-mut)", marginTop: 2 }}>
-                    {PHASES.length + " phases, " + TOTAL + " topics"}
-                    {activePlan && activePlan.examDate && " · Exam: " + activePlan.examDate}
-                  </div>
-                </div>
-
-                {/* In-Service Exam sprint (its own view; does not change the active plan) */}
-                {(function() {
+                {/* In-Service Exam sprint (its own view; does not change the active plan): residents only */}
+                {sprintTabOn && (function() {
                   var iseSumCard = iseTodaySummary(ise, iseToday);
                   var behindCard = iseSumCard && iseSumCard.state === "behind";
                   return (
@@ -13621,11 +13600,11 @@ export default function UroStudyHub() {
                   );
                 })()}
 
-                {/* Create new plan button */}
-                <button onClick={function() { setShowPlanBuilder(true); setPlanBuilderStep("upload"); setPlanBuilderError(""); }} style={{ width: "100%", padding: 14, background: c.a, border: "none", borderRadius: 12, color: "#fff", fontSize: "var(--f13)", fontWeight: 800, cursor: "pointer", marginBottom: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{"📋 Create New Study Plan from Syllabus"}</button>
-
-                {/* Plan list */}
-                <div style={{ fontSize: "var(--f11)", fontWeight: 700, color: "var(--c-mut)", marginBottom: 8 }}>Available Plans</div>
+                {/* Plan list: "+ New" (from a syllabus) sits in the section header */}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "2px 2px 8px" }}>
+                  <div style={{ fontSize: "var(--f9)", fontWeight: 700, color: "var(--c-mut2)", textTransform: "uppercase", letterSpacing: ".04em" }}>Study plans</div>
+                  <button data-plan-new onClick={function() { setShowPlanBuilder(true); setPlanBuilderStep("upload"); setPlanBuilderError(""); }} style={{ minHeight: 32, padding: "0 12px", background: c.a + "1f", border: "none", borderRadius: 10, color: c.a, fontSize: "var(--f10)", fontWeight: 700, cursor: "pointer" }}>{"+ New from syllabus"}</button>
+                </div>
 
                 {/* AUA built-in */}
                 <div onClick={function() { switchPlan("aua"); }} style={{ background: PLAN_NS === "" ? c.a + "15" : c.cd, borderRadius: 12, padding: 12, marginBottom: 8, border: "1px solid " + (PLAN_NS === "" ? c.a + "50" : "var(--c-br)"), cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
@@ -13670,32 +13649,8 @@ export default function UroStudyHub() {
                   );
                 })}
 
-                {customPlans.length === 0 && (
-                  <div style={{ textAlign: "center", padding: 20, color: "var(--c-br2)", fontSize: "var(--f11)" }}>
-                    <div style={{ fontSize: 28, marginBottom: 8 }}>{"📋"}</div>
-                    No custom plans yet. Upload a syllabus or chapter guide to create one!
-                  </div>
-                )}
+                {customPlans.length === 0 && <div style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", margin: "4px 4px 0", lineHeight: 1.5 }}>Your own plans show up here: build one from a syllabus or chapter guide.</div>}
 
-                {/* Reminders section */}
-                <div style={{ marginTop: 16, background: c.cd, borderRadius: 12, padding: 14, border: "1px solid var(--c-br)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                    <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-tx)" }}>{"🔔 Study Reminders"}</div>
-                    <button onClick={function() { if (reminderEnabled) { setReminderEnabled(false); } else { enableReminders(); } }} style={{ padding: "4px 12px", background: reminderEnabled ? "#4ade8020" : c.a + "20", border: "1px solid " + (reminderEnabled ? "#4ade8040" : c.a + "40"), borderRadius: 8, color: reminderEnabled ? "var(--a-grn)" : c.a, fontSize: "var(--f10)", cursor: "pointer", fontWeight: 600 }}>{reminderEnabled ? "✓ On" : "Enable"}</button>
-                  </div>
-                  <div style={{ fontSize: "var(--f10)", color: "var(--c-mut)", marginBottom: 8 }}>Get browser notifications at set times to stay on track.</div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    {reminderTimes.map(function(time, i) {
-                      return (
-                        <div key={i} style={{ display: "flex", alignItems: "center", gap: 4, background: "var(--c-bg)", borderRadius: 8, padding: "4px 8px", border: "1px solid var(--c-br)" }}>
-                          <input type="time" value={time} onChange={function(e) { var nt = reminderTimes.slice(); nt[i] = e.target.value; setReminderTimes(nt); }} style={{ background: "transparent", border: "none", color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none" }} />
-                          <button onClick={function() { var nt = reminderTimes.filter(function(_, j) { return j !== i; }); setReminderTimes(nt); }} style={{ background: "none", border: "none", color: "var(--c-mut2)", cursor: "pointer", fontSize: "var(--f10)", padding: 0 }}>{"×"}</button>
-                        </div>
-                      );
-                    })}
-                    <button onClick={function() { setReminderTimes(reminderTimes.concat(["12:00"])); }} style={{ padding: "4px 10px", background: c.a + "15", border: "1px solid " + c.a + "30", borderRadius: 8, color: c.a, fontSize: "var(--f9)", cursor: "pointer" }}>+ Add Time</button>
-                  </div>
-                </div>
               </div>
             )}
             {/* In-Service Exam sprint view */}
@@ -13785,7 +13740,7 @@ export default function UroStudyHub() {
                   if (ss.status === "on_track" || ss.status === "ahead" || ss.topicsBehind <= 0) return null;
                   var bannerCol = ss.status === "slightly_behind" ? "var(--a-am)" : ss.status === "behind" ? "var(--a-or2)" : "var(--a-red)";
                   return (
-                    <div style={{ background: bannerCol + "12", border: "1px solid " + bannerCol + "40", borderRadius: 10, padding: "8px 12px", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div data-behind-banner style={{ background: "var(--c-fill2)", border: "1px solid " + bannerCol, borderRadius: 12, padding: "8px 10px 8px 12px", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                       <div>
                         <div style={{ fontSize: "var(--f10)", fontWeight: 700, color: bannerCol }}>{"~" + ss.topicsBehind + " topics behind pace"}{ss.weeksBehind > 0 ? " (~" + ss.weeksBehind + " wk" + (ss.weeksBehind > 1 ? "s" : "") + ")" : ""}</div>
                         <div style={{ fontSize: "var(--f8)", color: "var(--c-mut)", marginTop: 2 }}>{"Expected: " + ss.expectedDone + " done · Actual: " + ss.actualDone}</div>
@@ -13796,7 +13751,7 @@ export default function UroStudyHub() {
                 })()}
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
                   <p style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", margin: 0 }}>{studyDays.map(function(d) { return d.substring(0, 3); }).join(", ")} · ~{s.studyMinsPerDay || 60} min/session · {topicsPerWeek} topics/wk</p>
-                  <button onClick={function() { setShowCommitmentEditor(!showCommitmentEditor); }} style={{ padding: "3px 8px", background: "transparent", border: "1px solid var(--c-br)", borderRadius: 4, color: "var(--c-mut2)", fontSize: "var(--f8)", cursor: "pointer" }}>{showCommitmentEditor ? "Done" : "⚙️ Adjust"}</button>
+                  <button onClick={function() { setShowCommitmentEditor(!showCommitmentEditor); }} style={{ minHeight: 32, padding: "0 12px", background: "var(--c-fill)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>{showCommitmentEditor ? "Done" : "Adjust"}</button>
                 </div>
                 {showCommitmentEditor && (
                   <div style={{ background: c.cd, borderRadius: 12, padding: 12, marginBottom: 12, border: "1px solid " + c.a + "33" }}>
@@ -13871,9 +13826,9 @@ export default function UroStudyHub() {
                     }
                     return (
                       <div key={wi} style={{ marginBottom: 10, background: c.cd, borderRadius: 10, border: "1px solid var(--c-br)", overflow: "hidden" }}>
-                        <div style={{ padding: "7px 12px", fontSize: "var(--f10)", fontWeight: 700, color: c.a, borderBottom: "1px solid var(--c-br)", display: "flex", justifyContent: "space-between" }}>
-                          <span>Week {wi + 1}{wi === 0 ? " (Current)" : ""}</span>
-                          <span style={{ color: "var(--c-br2)", fontWeight: 400, fontSize: "var(--f9)" }}>{wk[0].phIcon} {wk[0].phName.split(":")[0]}</span>
+                        <div style={{ padding: "8px 12px", fontSize: "var(--f10)", fontWeight: 700, color: wi === 0 ? c.a : "var(--c-tx2)", borderBottom: "1px solid var(--c-sep)", display: "flex", justifyContent: "space-between" }}>
+                          <span>{wi === 0 ? "This week" : "Week " + (wi + 1)}</span>
+                          <span style={{ color: "var(--c-mut2)", fontWeight: 500, fontSize: "var(--f9)" }}>{wk[0].phName.split(":")[0]}</span>
                         </div>
                         {/* SRS Priority reviews for Week 1 */}
                         {wi === 0 && s.srsFirst && (function() {
@@ -13889,13 +13844,13 @@ export default function UroStudyHub() {
                               <div style={{ padding: "5px 12px", fontSize: "var(--f8)", fontWeight: 700, color: "var(--a-or2)", textTransform: "uppercase", letterSpacing: ".5px" }}>{"Overdue Reviews (" + overdueItems.length + ")"}</div>
                               {overdueItems.slice(0, 5).map(function(item, ri) {
                                 return (
-                                  <div key={"srs-" + ri} style={{ display: "flex", alignItems: "center", padding: "6px 12px", borderBottom: "1px solid #f9731915", gap: 8 }}>
+                                  <div key={"srs-" + ri} onClick={function() { goStudyTopic(item.t); }} title="Open in the AI Tutor" style={{ display: "flex", alignItems: "center", padding: "6px 12px", minHeight: 44, borderBottom: "1px solid #f9731915", gap: 8, cursor: "pointer" }}>
                                     <span style={{ fontSize: "var(--f8)", color: "var(--a-or2)", fontWeight: 700, background: "#f9731620", padding: "1px 5px", borderRadius: 3, minWidth: 44, textAlign: "center" }}>REVIEW</span>
                                     <div style={{ flex: 1 }}>
                                       <div style={{ fontSize: "var(--f10)", fontWeight: 500, color: "var(--c-tx)" }}>{item.t}</div>
                                       <div style={{ fontSize: "var(--f8)", color: "var(--c-br2)", marginTop: 1 }}>{item.cat}</div>
                                     </div>
-                                    <button onClick={function() { goStudyTopic(item.t); }} style={{ padding: "4px 9px", background: "linear-gradient(135deg,var(--a-or2),var(--a-or))", border: "none", borderRadius: 6, color: "#fff", fontSize: "var(--f9)", cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }}>{"▶ Study"}</button>
+                                    <span style={{ color: "var(--c-mut2)", fontSize: "var(--f13)" }}>{"›"}</span>
                                   </div>
                                 );
                               })}
@@ -13914,17 +13869,14 @@ export default function UroStudyHub() {
                           }
                           return slot.topics.map(function(it, ti) {
                             return (
-                              <div key={di + "-" + ti} style={{ display: "flex", alignItems: "center", padding: "8px 12px", borderBottom: "1px solid var(--c-cd-22)", gap: 8 }}>
-                                <div style={{ fontSize: "var(--f8)", color: "var(--c-mut2)", minWidth: 44, textTransform: "uppercase", letterSpacing: ".5px", fontWeight: 600 }}>{ti === 0 ? slot.day.substring(0, 3) : ""}</div>
-                                <div onClick={function() { goStudyTopic(it.t); }} style={{ flex: 1, cursor: "pointer" }} title="Tap to study this topic">
-                                  <div style={{ fontSize: "var(--f10)", fontWeight: 500 }}>{it.t}</div>
-                                  <div style={{ fontSize: "var(--f8)", color: "var(--c-br2)", marginTop: 1 }}>{it.cat}</div>
+                              <div key={di + "-" + ti} data-sched-row={it.key} onClick={function() { goStudyTopic(it.t); }} title="Open in the AI Tutor" style={{ display: "flex", alignItems: "center", padding: "4px 4px 4px 12px", minHeight: 52, borderBottom: "1px solid var(--c-sep)", gap: 8, cursor: "pointer" }}>
+                                <div style={{ fontSize: "var(--f8)", color: "var(--c-mut2)", width: 32, flexShrink: 0, textTransform: "uppercase", letterSpacing: ".5px", fontWeight: 600 }}>{ti === 0 ? slot.day.substring(0, 3) : ""}</div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  <div style={{ fontSize: "var(--f11)", fontWeight: 500, color: s.done[it.key] ? "var(--c-mut2)" : "var(--c-tx)", textDecoration: s.done[it.key] ? "line-through" : "none" }}>{it.t}</div>
+                                  <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginTop: 1 }}>{it.cat}</div>
                                 </div>
-                                <button onClick={function() { goStudyTopic(it.t); }} style={{ padding: "4px 9px", background: c.a, border: "none", borderRadius: 6, color: "#fff", fontSize: "var(--f9)", cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }} title="Open in AI Tutor">{"▶ Study"}</button>
-                                <button onClick={function() { openNote(it.key); }} style={{ padding: "3px 6px", background: "transparent", border: "1px solid " + ((s.notes || {})[it.key] ? "#3b82f650" : "var(--c-br-50)"), borderRadius: 4, color: (s.notes || {})[it.key] ? "var(--a-blu)" : "var(--c-br2)", fontSize: "var(--f9)", cursor: "pointer" }} title="Notes">{"📝"}</button>
-                                <button onClick={function() { markDone(it.key); }} style={{ padding: "3px 9px", background: "transparent", border: "1px solid " + (s.done[it.key] ? "var(--a-grn2)" : "var(--c-br2)"), borderRadius: 4, color: s.done[it.key] ? "var(--a-grn2)" : "var(--c-mut)", fontSize: "var(--f9)", cursor: "pointer", fontWeight: 600 }}>
-                                  {s.done[it.key] ? "✓" : "Done"}
-                                </button>
+                                <button aria-label="Notes" title="Notes" onClick={function(e) { e.stopPropagation(); openNote(it.key); }} style={{ width: 36, height: 40, flexShrink: 0, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: (s.notes || {})[it.key] ? c.a : "var(--c-mut2)", opacity: (s.notes || {})[it.key] ? 1 : 0.7 }}>{Icon("compose", 19)}</button>
+                                {doneCheck(!!s.done[it.key], it.key)}
                               </div>
                             );
                           });
@@ -14317,6 +14269,7 @@ export default function UroStudyHub() {
               }
 
               var ROLES = ["Surgeon Chief", "Surgeon Jr.", "First Assistant", "Teaching Asst."];
+              var opRowBtn = { width: 34, height: 34, background: "none", border: "none", color: "var(--c-mut2)", fontSize: "var(--f11)", cursor: "pointer", padding: 0, display: "flex", alignItems: "center", justifyContent: "center" };
               var APPROACHES = ["Open", "Laparoscopic", "Robotic", "Endoscopic", "Percutaneous", "Other"];
               var LATERALITY = ["N/A", "Left", "Right", "Bilateral"];
               var opForm = s.opForm || { date: localYmd(), procedure_name: "", role: "First Assistant", attending: "", hospital: "", approach: "", laterality: "N/A", notes: "" };
@@ -14409,14 +14362,11 @@ export default function UroStudyHub() {
 
               return (
                 <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                    <div>
-                      <h2 style={{ fontSize: "var(--f13)", fontWeight: 700, color: "var(--c-tx0)", margin: 0 }}>{"🔗 Op Log → SurgiLog"}</h2>
-                      <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginTop: 2 }}>Log cases here, push to ACGME via SurgiLog</div>
-                    </div>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: "var(--f10)", color: "var(--c-mut)", padding: "4px 0" }}>{opCases.length} case{opCases.length !== 1 ? "s" : ""}</span>
-                      {opCases.length > 0 && <button onClick={exportOpCSV} style={{ padding: "4px 10px", background: "#4ade8020", border: "1px solid #4ade8040", borderRadius: 8, color: "var(--a-grn)", fontSize: "var(--f9)", fontWeight: 600, cursor: "pointer" }}>{"📥 CSV"}</button>}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                    <div style={{ minWidth: 0, fontSize: "var(--f11)", fontWeight: 600, color: "var(--c-mut)" }}>{opCases.length + " case" + (opCases.length !== 1 ? "s" : "") + " logged"}</div>
+                    <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                      {opCases.length > 0 && <button onClick={exportOpCSV} style={{ minHeight: 34, padding: "0 12px", background: "var(--c-fill)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{"CSV"}</button>}
+                      {!(opFormOpen || opEdit) && <button data-op-new onClick={function() { setOpFormOpen(true); }} style={{ minHeight: 34, padding: "0 14px", background: c.a, border: "none", borderRadius: 10, color: "#fff", fontSize: "var(--f10)", fontWeight: 700, cursor: "pointer" }}>{"+ Log case"}</button>}
                     </div>
                   </div>
 
@@ -14435,9 +14385,9 @@ export default function UroStudyHub() {
                     </div>
                   )}
 
-                  {/* Entry form */}
-                  <div style={{ background: c.cd, borderRadius: 12, padding: 12, border: "1px solid var(--c-br)", marginBottom: 12 }}>
-                    <div style={{ fontSize: "var(--f10)", fontWeight: 700, color: c.a, marginBottom: 8 }}>{opEdit ? "Edit Case" : "Log New Case"}</div>
+                  {/* Entry form: closed until "+ Log case" (or ✏️ on a case); a half-typed case keeps it open */}
+                  {(opFormOpen || opEdit || !!opForm.procedure_name) && <div data-op-form style={{ background: c.cd, borderRadius: 12, padding: 12, border: "1px solid var(--c-br)", marginBottom: 12 }}>
+                    <div style={{ fontSize: "var(--f11)", fontWeight: 700, color: "var(--c-tx)", marginBottom: 8 }}>{opEdit ? "Edit case" : "New case"}</div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 6 }}>
                       <div>
                         <label style={{ fontSize: "var(--f8)", color: "var(--c-mut2)" }}>Date</label>
@@ -14484,13 +14434,13 @@ export default function UroStudyHub() {
                       <textarea value={opForm.notes} onChange={function(e) { setOpForm(function(p) { return Object.assign({}, p, { notes: e.target.value }); }); }} placeholder="Complications, pearls, learning points..." rows={2} style={{ width: "100%", padding: "6px 8px", background: "var(--c-bg)", border: "1px solid var(--c-br)", borderRadius: 8, color: "var(--c-tx)", fontSize: "var(--f10)", resize: "vertical", boxSizing: "border-box" }} />
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
-                      <button onClick={saveOp} style={{ flex: 1, padding: "8px 0", background: "linear-gradient(135deg, " + c.a + ", " + c.a2 + ")", border: "none", borderRadius: 10, color: "#fff", fontSize: "var(--f11)", fontWeight: 700, cursor: "pointer" }}>{opEdit ? "Update" : "Log Case"}</button>
+                      <button disabled={!opForm.procedure_name} onClick={function() { if (!opForm.procedure_name) return; saveOp(); setOpFormOpen(false); }} style={{ flex: 1, minHeight: 40, background: opForm.procedure_name ? c.a : "var(--c-fill)", border: "none", borderRadius: 10, color: opForm.procedure_name ? "#fff" : "var(--c-mut2)", fontSize: "var(--f11)", fontWeight: 700, cursor: opForm.procedure_name ? "pointer" : "default" }}>{opEdit ? "Update" : "Log case"}</button>
                       {s.surgilogId && !opEdit && (
                         <button onClick={function() { var f = s.opForm || opForm; if (!f.procedure_name) return; saveOp(); setTimeout(function() { var latest = (s.opLog || []); if (latest.length) pushOpToSurgiLog(latest[latest.length - 1]); }, 100); }} style={{ padding: "8px 14px", background: "#34d39920", border: "1px solid #34d39940", borderRadius: 10, color: "var(--a-em)", fontSize: "var(--f10)", fontWeight: 700, cursor: "pointer" }}>{"Log + Send to SurgiLog"}</button>
                       )}
-                      {opEdit && <button onClick={function() { setOpEdit(null); setOpForm({ date: localYmd(), procedure_name: "", role: "First Assistant", attending: "", hospital: "", approach: "", laterality: "N/A", notes: "" }); }} style={{ padding: "8px 12px", background: "transparent", border: "1px solid #64748b", borderRadius: 10, color: "var(--c-mut2)", fontSize: "var(--f11)", cursor: "pointer" }}>Cancel</button>}
+                      <button onClick={function() { setOpEdit(null); setOpFormOpen(false); setOpForm({ date: localYmd(), procedure_name: "", role: "First Assistant", attending: "", hospital: "", approach: "", laterality: "N/A", notes: "" }); }} style={{ minHeight: 40, padding: "0 14px", background: "var(--c-fill)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f11)", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
                     </div>
-                  </div>
+                  </div>}
 
                   {/* Filter */}
                   {opCases.length > 3 && (
@@ -14515,10 +14465,10 @@ export default function UroStudyHub() {
                               </div>
                             </div>
                             <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                              {s.surgilogId && <button onClick={function() { pushOpToSurgiLog(cs); }} style={{ background: "none", border: "none", color: "var(--a-em)", fontSize: "var(--f10)", cursor: "pointer", padding: 2 }} title="Push to ACGME via SurgiLog">{"🔗"}</button>}
-                              <button onClick={function() { copyDictation(cs); }} style={{ background: "none", border: "none", color: "var(--c-mut2)", fontSize: "var(--f10)", cursor: "pointer", padding: 2 }} title="Copy as dictation for SurgiLog">{"📋"}</button>
-                              <button onClick={function() { editOp(cs); }} style={{ background: "none", border: "none", color: "var(--c-mut2)", fontSize: "var(--f10)", cursor: "pointer", padding: 2 }}>{"✏️"}</button>
-                              <button onClick={function() { deleteOp(cs.id); }} style={{ background: "none", border: "none", color: "var(--c-mut2)", fontSize: "var(--f10)", cursor: "pointer", padding: 2 }}>{"🗑"}</button>
+                              {s.surgilogId && <button onClick={function() { pushOpToSurgiLog(cs); }} style={opRowBtn} title="Push to ACGME via SurgiLog">{"🔗"}</button>}
+                              <button onClick={function() { copyDictation(cs); }} style={opRowBtn} title="Copy as dictation for SurgiLog">{"📋"}</button>
+                              <button onClick={function() { editOp(cs); }} title="Edit" aria-label="Edit case" style={opRowBtn}>{"✏️"}</button>
+                              <button onClick={function() { deleteOp(cs.id); }} title="Delete" aria-label="Delete case" style={opRowBtn}>{"🗑"}</button>
                             </div>
                           </div>
                           {cs.notes && <div style={{ fontSize: "var(--f9)", color: "var(--c-mut)", lineHeight: 1.5, marginTop: 3 }}>{cs.notes}</div>}
@@ -14526,7 +14476,7 @@ export default function UroStudyHub() {
                       );
                     })}
                   </div>
-                  {opCases.length === 0 && <div style={{ textAlign: "center", padding: 24, color: "var(--c-br2)" }}><div style={{ fontSize: 28, marginBottom: 6 }}>{"🔗"}</div><div style={{ fontSize: "var(--f11)" }}>Log your cases here — push to ACGME with one tap via SurgiLog.</div></div>}
+                  {opCases.length === 0 && !(opFormOpen || opEdit) && <div style={{ textAlign: "center", padding: "28px 16px", color: "var(--c-mut2)" }}><div style={{ fontSize: 28, marginBottom: 6 }}>{"🔗"}</div><div style={{ fontSize: "var(--f11)", lineHeight: 1.5 }}>No cases yet. Log one with + Log case; with SurgiLog linked, a tap pushes it to ACGME.</div></div>}
 
                   {/* ═══ ACGME Case Minimums Tracker ═══ */}
                   {opCases.length > 0 && (function() {
@@ -14615,19 +14565,31 @@ export default function UroStudyHub() {
 
             {tView === "stats" && (
               <div>
-                <h2 style={{ fontSize: "var(--f13)", fontWeight: 700, marginBottom: 10, color: "var(--c-tx0)" }}>📈 Stats</h2>
-                {ff.gamification !== false && <div data-rank-grid style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(85px,1fr))", gap: 5, marginBottom: 16 }}>
-                  {RANKS.map(function(r, i) {
-                    return (
-                      <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 5px", background: c.cd, borderRadius: 8, border: "1px solid var(--c-br)", opacity: s.xp >= r.minXP ? 1 : 0.3 }}>
-                        <span style={{ fontSize: "var(--f16)" }}>{r.icon}</span>
-                        <span style={{ fontSize: "var(--f8)", color: "var(--c-tx2)", textAlign: "center", fontWeight: rank.name === r.name ? 800 : 400 }}>{r.name}</span>
-                        <span style={{ fontSize: "var(--f7)", color: "var(--c-br2)" }}>{r.minXP}</span>
-                      </div>
-                    );
-                  })}
+                {/* Rank: one summary row; the full ladder opens under "All ranks" */}
+                {ff.gamification !== false && <div data-rank-grid style={{ background: c.cd, borderRadius: 12, padding: 12, border: "1px solid var(--c-br)", marginBottom: 16 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: "var(--f16)" }}>{rank.icon}</span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-tx)" }}>{rank.name}</div>
+                      <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", fontVariantNumeric: "tabular-nums" }}>{s.xp + " XP" + (nRank ? " · " + (nRank.minXP - s.xp) + " XP to " + nRank.name : "")}</div>
+                    </div>
+                    <button data-ranks-toggle onClick={function() { setStatsRanksOpen(!statsRanksOpen); }} style={{ minHeight: 32, padding: "0 12px", background: "var(--c-fill)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>{statsRanksOpen ? "Hide" : "All ranks"}</button>
+                  </div>
+                  <div style={{ height: 4, background: "var(--c-fill)", borderRadius: 2, overflow: "hidden", marginTop: 10 }}><div style={{ height: "100%", width: xpPct + "%", background: c.a, borderRadius: 2 }} /></div>
+                  {statsRanksOpen && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(85px,1fr))", gap: 5, marginTop: 12 }}>
+                    {RANKS.map(function(r, i) {
+                      var cur = rank.name === r.name;
+                      return (
+                        <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 5px", background: "var(--c-fill2)", borderRadius: 10, border: "1px solid " + (cur ? c.a : "transparent"), opacity: s.xp >= r.minXP ? 1 : 0.55 }}>
+                          <span style={{ fontSize: "var(--f16)" }}>{r.icon}</span>
+                          <span style={{ fontSize: "var(--f8)", color: "var(--c-tx2)", textAlign: "center", fontWeight: cur ? 800 : 500 }}>{r.name}</span>
+                          <span style={{ fontSize: "var(--f7)", color: "var(--c-mut2)" }}>{r.minXP + " XP"}</span>
+                        </div>
+                      );
+                    })}
+                  </div>}
                 </div>}
-                <h3 style={{ fontSize: "var(--f11)", fontWeight: 600, marginBottom: 4, color: "var(--c-mut)" }}>Confidence Heatmap</h3>
+                <h3 style={{ fontSize: "var(--f11)", fontWeight: 700, margin: "0 0 4px", color: "var(--c-tx)" }}>Confidence by topic</h3>
                 <div data-heat-legend style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", fontSize: "var(--f8)", color: "var(--c-mut2)", marginBottom: 6 }}>
                   <span style={{ width: 11, height: 11, borderRadius: 2, background: "var(--c-bg)", border: "1px solid var(--c-br2)" }} />{"not done"}
                   <span style={{ width: 11, height: 11, borderRadius: 2, background: "var(--a-red)", marginLeft: 6 }} />
@@ -14638,11 +14600,11 @@ export default function UroStudyHub() {
                   {PHASES.map(function(ph, pi) {
                     return (
                       <div key={pi}>
-                        <div style={{ fontSize: "var(--f8)", color: c.a, fontWeight: 600, marginBottom: 2, marginTop: pi > 0 ? 4 : 0 }}>{ph.icon} {ph.name.split(":")[0]}</div>
+                        <div style={{ fontSize: "var(--f9)", color: "var(--c-tx2)", fontWeight: 700, marginBottom: 3, marginTop: pi > 0 ? 8 : 0 }}>{ph.name.split(":")[0]}</div>
                         {ph.sections.map(function(sec, si) {
                           return (
                             <div key={si} style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 1 }}>
-                              <div style={{ fontSize: "var(--f7)", color: "var(--c-br2)", minWidth: 70, textAlign: "right", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sec.cat}</div>
+                              <div title={sec.cat} style={{ fontSize: "var(--f8)", color: "var(--c-mut2)", width: 108, flexShrink: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sec.cat}</div>
                               <div style={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
                                 {sec.topics.map(function(_, ti) {
                                   var k = tKeyOf(pi, si, ti);
@@ -14658,23 +14620,6 @@ export default function UroStudyHub() {
                       </div>
                     );
                   })}
-                </div>
-                {/* Data Export & Survey */}
-                <div style={{ marginTop: 20, background: c.cd, borderRadius: 12, padding: 14, border: "1px solid var(--c-br)" }}>
-                  <div style={{ fontSize: "var(--f12)", fontWeight: 700, color: "var(--c-tx)", marginBottom: 8 }}>{"📊 Study Data"}</div>
-                  <div style={{ fontSize: "var(--f10)", color: "var(--c-mut)", marginBottom: 10 }}>Export your progress data or complete a study habits survey.</div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
-                    <button onClick={exportAnalyticsCSV} style={{ flex: 1, padding: "8px 12px", background: "#4ade8020", border: "1px solid #4ade8040", borderRadius: 10, color: "var(--a-grn)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{"📥 Export CSV"}</button>
-                    <button onClick={exportAnalyticsJSON} style={{ flex: 1, padding: "8px 12px", background: "#3b82f620", border: "1px solid #3b82f640", borderRadius: 10, color: "var(--a-blu)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{"📥 Export JSON"}</button>
-                  </div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    <button onClick={function() { setSurveyType("pre"); setShowSurvey(true); }} style={{ flex: 1, padding: "8px 12px", background: s.surveyPre ? "#4ade8015" : "#fb923c20", border: "1px solid " + (s.surveyPre ? "#4ade8030" : "#fb923c40"), borderRadius: 10, color: s.surveyPre ? "var(--a-grn)" : "var(--a-or)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{s.surveyPre ? "✓ Pre-Survey Done" : "📋 Pre-Survey"}</button>
-                    <button onClick={function() { setSurveyType("post"); setShowSurvey(true); }} style={{ flex: 1, padding: "8px 12px", background: s.surveyPost ? "#4ade8015" : "#a78bfa20", border: "1px solid " + (s.surveyPost ? "#4ade8030" : "#a78bfa40"), borderRadius: 10, color: s.surveyPost ? "var(--a-grn)" : "var(--a-vio)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{s.surveyPost ? "✓ Post-Survey Done" : "📋 Post-Survey"}</button>
-                  </div>
-                  {s.userId && <div style={{ fontSize: "var(--f8)", color: "var(--c-br2)", marginTop: 6 }}>ID: {s.userId}</div>}
-                </div>
-                <div style={{ marginTop: 14, textAlign: "center" }}>
-                  <button onClick={function() { if (confirm("Reset all progress? This cannot be undone.")) setS(Object.assign({}, INIT)); }} style={{ padding: "6px 16px", background: "transparent", border: "1px solid var(--a-red2)", borderRadius: 6, color: "var(--a-red2)", fontSize: "var(--f9)", cursor: "pointer" }}>Reset All</button>
                 </div>
               </div>
             )}
@@ -15648,10 +15593,10 @@ export default function UroStudyHub() {
       {page === "anki" && (
         <div style={{ padding: "0 0 80px" }}>
           {/* Anki sub-tabs */}
-          <div style={{ display: "flex", alignItems: "center", borderBottom: "1px solid " + c.cd, background: c.bg, position: "sticky", top: 0, zIndex: 10, overflowX: "auto" }}>
-            {[{ id: "study", l: "📖 Review" + (ankiCards.length ? " (" + (function() { var qq = ankiQueueNow(ankiCards, ""); return qq.counts.rev + qq.counts.learn + qq.ahead.length + qq.counts.fresh; })() + ")" : "") }, { id: "batch", l: "📄 Generate" }, { id: "manual", l: "✏ Manual" }, { id: "review", l: "📇 Cards (" + ankiCards.length + ")" }].map(function(v) {
+          <div style={subBar}>
+            {[{ id: "study", l: "Review" + (ankiCards.length ? " (" + (function() { var qq = ankiQueueNow(ankiCards, ""); return qq.counts.rev + qq.counts.learn + qq.ahead.length + qq.counts.fresh; })() + ")" : "") }, { id: "batch", l: "Generate" }, { id: "manual", l: "Add" }, { id: "review", l: "Cards (" + ankiCards.length + ")" }].map(function(v) {
               return (
-                <button key={v.id} onClick={function() { setAnkiTab(v.id); }} style={{ flex: 1, padding: "11px 8px", minHeight: 40, background: "none", border: "none", fontSize: "var(--f10)", cursor: "pointer", color: ankiTab === v.id ? c.a : "var(--c-mut2)", borderBottom: ankiTab === v.id ? "2px solid " + c.a : "2px solid transparent", fontWeight: ankiTab === v.id ? 700 : 400, whiteSpace: "nowrap" }}>
+                <button key={v.id} data-atab={v.id} onClick={function() { setAnkiTab(v.id); }} style={subTab(ankiTab === v.id)}>
                   {v.l}
                 </button>
               );
@@ -15665,40 +15610,40 @@ export default function UroStudyHub() {
               </div>
             )}
 
-            {/* Tags section - everywhere except the Review tab */}
-            {ankiTab !== "study" && <div style={{ background: c.cd, borderRadius: 12, padding: 12, marginBottom: 14, border: "1px solid var(--c-br)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <span style={{ fontSize: "var(--f11)", fontWeight: 700, color: "var(--c-mut)" }}>Tags (applied to new cards)</span>
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  {ankiConnected && <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--a-grn)" }} />}
-                  {ankiConnected && <span style={{ fontSize: "var(--f9)", color: "var(--a-grn)" }}>AnkiConnect</span>}
-                  {!ankiConnected && <span style={{ fontSize: "var(--f9)", color: "var(--c-mut2)" }}>Export Ready</span>}
+            {/* Tags for new cards: one compact row on Generate and Add (not on Review or the Cards list); Edit opens the
+                tag box and presets under it. AnkiConnect status lives with the export, on Cards. */}
+            {(ankiTab === "batch" || ankiTab === "manual") && <div data-anki-tags style={{ background: c.cd, borderRadius: 12, padding: "8px 10px 8px 12px", marginBottom: 12, border: "1px solid var(--c-br)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, minHeight: 32 }}>
+                <span style={{ fontSize: "var(--f10)", fontWeight: 700, color: "var(--c-mut2)", flexShrink: 0 }}>Tags</span>
+                <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {ankiTags.length === 0 && <span style={{ fontSize: "var(--f10)", color: "var(--c-mut2)" }}>none</span>}
+                  {ankiTags.map(function(tag) {
+                    return (
+                      <span key={tag} style={{ display: "inline-flex", alignItems: "center", gap: 2, padding: "2px 4px 2px 9px", background: c.a + "1f", borderRadius: 12, fontSize: "var(--f10)", color: c.a }}>
+                        {tag}
+                        <button aria-label={"Remove tag " + tag} onClick={function() { removeTag(tag); }} style={{ background: "none", border: "none", color: c.a, cursor: "pointer", fontSize: "var(--f10)", padding: "0 5px", minHeight: 22 }}>{"×"}</button>
+                      </span>
+                    );
+                  })}
                 </div>
+                <button data-anki-tags-edit onClick={function() { setAnkiTagsOpen(!ankiTagsOpen); }} style={{ minHeight: 32, padding: "0 12px", background: ankiTagsOpen ? c.a + "1f" : "var(--c-fill)", border: "none", borderRadius: 10, color: ankiTagsOpen ? c.a : "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>{ankiTagsOpen ? "Done" : "Edit"}</button>
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 }}>
-                {ankiTags.map(function(tag) {
-                  return (
-                    <span key={tag} style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 8px", background: c.a + "20", border: "1px solid " + c.a + "40", borderRadius: 8, fontSize: "var(--f10)", color: c.a }}>
-                      {tag}
-                      <button onClick={function() { removeTag(tag); }} style={{ background: "none", border: "none", color: c.a, cursor: "pointer", fontSize: "var(--f10)", padding: 0 }}>x</button>
-                    </span>
-                  );
-                })}
-              </div>
-              <div style={{ display: "flex", gap: 6 }}>
-                <input value={ankiTagInput} onChange={function(e) { setAnkiTagInput(e.target.value); }} onKeyDown={function(e) { if (e.key === "Enter") { e.preventDefault(); addTag(ankiTagInput); } }} placeholder="Add tag (use :: for nesting, e.g. AUA::Oncology::Prostate)" style={{ flex: 1, padding: "6px 10px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 8, color: "var(--c-tx)", fontSize: "var(--f10)", outline: "none" }} />
-                <button onClick={function() { addTag(ankiTagInput); }} style={{ padding: "6px 12px", background: c.a + "30", border: "1px solid " + c.a + "40", borderRadius: 8, color: c.a, fontSize: "var(--f10)", cursor: "pointer", fontWeight: 600 }}>Add</button>
-              </div>
-              <div style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
-                {["AUA::Core", "AUA::Oncology", "AUA::Endourology", "AUA::Voiding", "AUA::Reconstruction", "AUA::Sexual_Medicine", "AUA::Pediatric", "AUA::Trauma", "Board_Review", "High_Yield", "Pimp_Question"].map(function(preset) {
-                  var active = ankiTags.indexOf(preset) !== -1;
-                  return (
-                    <button key={preset} onClick={function() { if (active) removeTag(preset); else addTag(preset); }} style={{ padding: "2px 8px", background: active ? c.a + "25" : "transparent", border: "1px solid " + (active ? c.a + "50" : "var(--c-br)"), borderRadius: 4, color: active ? c.a : "var(--c-br2)", fontSize: "var(--f8)", cursor: "pointer" }}>
-                      {preset.replace(/::/g, " > ")}
-                    </button>
-                  );
-                })}
-              </div>
+              {ankiTagsOpen && <div style={{ marginTop: 8 }}>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <input value={ankiTagInput} onChange={function(e) { setAnkiTagInput(e.target.value); }} onKeyDown={function(e) { if (e.key === "Enter") { e.preventDefault(); addTag(ankiTagInput); } }} placeholder="New tag, e.g. AUA::Oncology" style={{ flex: 1, minWidth: 0, minHeight: 36, padding: "0 10px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none" }} />
+                  <button onClick={function() { addTag(ankiTagInput); }} style={{ minHeight: 36, padding: "0 14px", background: c.a, border: "none", borderRadius: 10, color: "#fff", fontSize: "var(--f10)", cursor: "pointer", fontWeight: 700 }}>Add</button>
+                </div>
+                <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                  {["AUA::Core", "AUA::Oncology", "AUA::Endourology", "AUA::Voiding", "AUA::Reconstruction", "AUA::Sexual_Medicine", "AUA::Pediatric", "AUA::Trauma", "Board_Review", "High_Yield", "Pimp_Question"].map(function(preset) {
+                    var active = ankiTags.indexOf(preset) !== -1;
+                    return (
+                      <button key={preset} onClick={function() { if (active) removeTag(preset); else addTag(preset); }} style={{ minHeight: 30, padding: "0 10px", background: active ? c.a + "1f" : "var(--c-fill)", border: "none", borderRadius: 15, color: active ? c.a : "var(--c-tx2)", fontSize: "var(--f9)", fontWeight: active ? 700 : 500, cursor: "pointer" }}>
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>}
             </div>}
 
             {/* REVIEW TAB */}
@@ -15707,9 +15652,9 @@ export default function UroStudyHub() {
             {/* BATCH/GENERATE TAB */}
             {ankiTab === "batch" && (
               <div>
-                <div style={{ background: c.cd, borderRadius: 14, padding: 16, border: "1px solid " + c.a + "30" }}>
-                  <h3 style={{ fontSize: "var(--f13)", fontWeight: 700, color: c.a, margin: "0 0 4px" }}>📄 Batch from Document</h3>
-                  <p style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", margin: "0 0 12px" }}>Upload your AUA Core Curriculum (PDF, DOCX, HTML, TXT, or MD). Files are automatically converted to clean Markdown before AI processing for better card quality.</p>
+                <div style={{ background: c.cd, borderRadius: 14, padding: 16, border: "1px solid var(--c-br)" }}>
+                  <h3 style={{ fontSize: "var(--f13)", fontWeight: 700, color: "var(--c-tx)", margin: "0 0 4px" }}>Generate from a document</h3>
+                  <p style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", margin: "0 0 12px" }}>Upload a chapter (PDF, DOCX, HTML, TXT or MD) or paste its text; the AI writes the cards.</p>
                   <input value={ankiBatchName} onChange={function(e) { setAnkiBatchName(e.target.value); }} placeholder="Topic name (e.g. Renal Cell Carcinoma)" style={{ width: "100%", padding: "8px 12px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none", marginBottom: 8, boxSizing: "border-box" }} />
                   <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
                     <button onClick={function() { ankiFileRef.current && ankiFileRef.current.click(); }} style={{ flex: 1, padding: "10px", background: c.bg, border: "1px dashed var(--c-br2)", borderRadius: 10, cursor: "pointer", color: "var(--c-mut)", fontSize: "var(--f11)", textAlign: "center" }}>
@@ -15729,7 +15674,7 @@ export default function UroStudyHub() {
                       <style>{"@keyframes spin { to { transform: rotate(360deg); } }"}</style>
                     </div>
                   )}
-                  {ankiBatchDoc && (
+                  {ankiBatchDoc && !ankiTyping && (
                     <div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                         <span style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", fontWeight: 600 }}>MARKDOWN PREVIEW</span>
@@ -15746,10 +15691,19 @@ export default function UroStudyHub() {
                       </div>
                     </div>
                   )}
-                  {!ankiBatchDoc && (
-                    <div style={{ textAlign: "center", padding: 20, color: "var(--c-br2)", fontSize: "var(--f11)" }}>
-                      Or paste text directly:
-                      <textarea onChange={function(e) { setAnkiBatchDoc(e.target.value); }} placeholder="Paste curriculum text here..." rows={4} style={{ width: "100%", padding: "8px 12px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none", resize: "vertical", marginTop: 8, boxSizing: "border-box" }} />
+                  {/* Typed / pasted text stays in the box (it used to turn into the read-only preview on the first key) */}
+                  {(!ankiBatchDoc || ankiTyping) && (
+                    <div style={{ marginTop: 4 }}>
+                      <div style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", marginBottom: 6 }}>Or paste the text:</div>
+                      <textarea data-anki-paste value={ankiTyping ? ankiBatchDoc : ""} onChange={function(e) { var v = e.target.value; setAnkiTyped(v); setAnkiBatchDoc(v); }} placeholder="Paste chapter text here…" rows={5} style={{ width: "100%", padding: "8px 12px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none", resize: "vertical", boxSizing: "border-box" }} />
+                      {ankiTyping && (
+                        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                          <button onClick={function() { genAnkiBatch(); }} disabled={ankiGen} style={{ flex: 1, padding: 10, background: ankiGen ? "var(--c-br)" : c.a, color: "#fff", border: "none", borderRadius: 10, cursor: ankiGen ? "default" : "pointer", fontWeight: 700, fontSize: "var(--f12)" }}>
+                            {ankiGen ? "Processing..." : "Generate Cards"}
+                          </button>
+                          <button onClick={function() { setAnkiTyped(""); setAnkiBatchDoc(""); }} style={{ padding: "10px 14px", background: "var(--c-br)", border: "none", borderRadius: 10, color: "var(--c-mut)", cursor: "pointer", fontSize: "var(--f11)" }}>Clear</button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -15759,7 +15713,7 @@ export default function UroStudyHub() {
             {/* MANUAL TAB */}
             {ankiTab === "manual" && (
               <div style={{ background: c.cd, borderRadius: 14, padding: 16, border: "1px solid var(--c-br)" }}>
-                <h3 style={{ fontSize: "var(--f13)", fontWeight: 700, color: "var(--c-tx)", margin: "0 0 10px" }}>Add Manually</h3>
+                <h3 style={{ fontSize: "var(--f13)", fontWeight: 700, color: "var(--c-tx)", margin: "0 0 10px" }}>Add a card</h3>
                 <textarea value={newF} onChange={function(e) { setNewF(e.target.value); }} placeholder="Front (question)..." rows={2} style={{ width: "100%", padding: "8px 12px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none", resize: "vertical", marginBottom: 6, boxSizing: "border-box" }} />
                 <textarea value={newB} onChange={function(e) { setNewB(e.target.value); }} placeholder="Back (answer)..." rows={2} style={{ width: "100%", padding: "8px 12px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none", resize: "vertical", marginBottom: 6, boxSizing: "border-box" }} />
                 <input value={newTags} onChange={function(e) { setNewTags(e.target.value); }} placeholder="Extra tags (comma-separated)" style={{ width: "100%", padding: "8px 12px", background: c.bg, border: "1px solid var(--c-br)", borderRadius: 10, color: "var(--c-tx)", fontSize: "var(--f11)", outline: "none", marginBottom: 8, boxSizing: "border-box" }} />
@@ -15778,23 +15732,24 @@ export default function UroStudyHub() {
               <div>
                 {ankiCards.length > 0 && (
                   <div>
-                    {/* Deck name + actions */}
+                    {/* One toolbar row over the list (count, select, delete, Export); the export steps open under Export */}
+                    <div style={{ display: "flex", gap: 6, marginBottom: 10, alignItems: "center", flexWrap: "wrap" }}>
+                      <span style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", whiteSpace: "nowrap", marginRight: "auto" }}>{Object.keys(ankiSelected).length > 0 ? Object.keys(ankiSelected).length + " selected" : ankiCards.length + " cards"}</span>
+                      <button onClick={Object.keys(ankiSelected).length > 0 ? deselectAllCards : selectAllCards} style={{ minHeight: 34, padding: "0 12px", background: "var(--c-fill)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{Object.keys(ankiSelected).length > 0 ? "Deselect" : "Select all"}</button>
+                      {Object.keys(ankiSelected).length > 0 && (
+                        <button onClick={deleteSelectedCards} style={{ minHeight: 34, padding: "0 12px", background: "#dc262620", border: "none", borderRadius: 10, color: "var(--a-red0)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{"Delete " + Object.keys(ankiSelected).length}</button>
+                      )}
+                      <button data-anki-export onClick={function() { setAnkiExportOpen(!ankiExportOpen); }} style={{ minHeight: 34, padding: "0 14px", background: ankiExportOpen ? c.a + "1f" : c.a, border: "none", borderRadius: 10, color: ankiExportOpen ? c.a : "#fff", fontSize: "var(--f10)", fontWeight: 700, cursor: "pointer" }}>{ankiExportOpen ? "Done" : "Export"}</button>
+                    </div>
+                    {ankiExportOpen && <div data-anki-export-panel style={{ background: c.cd, borderRadius: 12, padding: 12, marginBottom: 12, border: "1px solid var(--c-br)" }}>
                     <div style={{ display: "flex", gap: 4, marginBottom: 6, alignItems: "center", flexWrap: "wrap" }}>
                       <input value={ankiDeck} onChange={function(e) { setAnkiDeck(e.target.value); }} placeholder="Parent deck" style={{ flex: 1, minWidth: 80, padding: "6px 10px", background: c.cd, border: "1px solid var(--c-br)", borderRadius: 8, color: "var(--c-tx)", fontSize: "var(--f10)", outline: "none" }} />
                       <span style={{ color: "var(--c-br2)", fontSize: "var(--f12)", fontWeight: 700 }}>::</span>
                       <input value={ankiSubDeck} onChange={function(e) { setAnkiSubDeck(e.target.value); }} placeholder="Sub-deck" style={{ flex: 1, minWidth: 80, padding: "6px 10px", background: c.cd, border: "1px solid var(--c-br)", borderRadius: 8, color: "var(--c-tx)", fontSize: "var(--f10)", outline: "none" }} />
-                      <span style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", whiteSpace: "nowrap" }}>{Object.keys(ankiSelected).length > 0 ? Object.keys(ankiSelected).length + " selected" : ankiCards.length + " cards"}</span>
                     </div>
                     <p style={{ fontSize: "var(--f8)", color: "var(--c-br2)", margin: "0 0 10px 0" }}>
                       Deck: <span style={{ color: "var(--c-mut)" }}>{getFullDeck()}</span>
                     </p>
-                    <div style={{ display: "flex", gap: 4, marginBottom: 10, flexWrap: "wrap" }}>
-                      <button onClick={selectAllCards} style={{ padding: "4px 10px", background: c.cd, border: "1px solid var(--c-br)", borderRadius: 6, color: "var(--c-mut)", fontSize: "var(--f9)", cursor: "pointer" }}>Select All</button>
-                      <button onClick={deselectAllCards} style={{ padding: "4px 10px", background: c.cd, border: "1px solid var(--c-br)", borderRadius: 6, color: "var(--c-mut)", fontSize: "var(--f9)", cursor: "pointer" }}>Deselect</button>
-                      {Object.keys(ankiSelected).length > 0 && (
-                        <button onClick={deleteSelectedCards} style={{ padding: "4px 10px", background: "#dc262620", border: "1px solid #dc262640", borderRadius: 6, color: "var(--a-red0)", fontSize: "var(--f9)", cursor: "pointer" }}>Delete Selected</button>
-                      )}
-                    </div>
                     {/* Primary export button */}
                     <button onClick={exportAnki} style={{ width: "100%", padding: 12, background: c.a, color: "#fff", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 700, fontSize: "var(--f13)", marginBottom: 8 }}>
                       Download for Anki Import
@@ -15838,6 +15793,7 @@ export default function UroStudyHub() {
                         </div>
                       )}
                     </div>
+                    </div>}
                   </div>
                 )}
                 {/* Card list */}
@@ -16007,7 +15963,7 @@ export default function UroStudyHub() {
                     );
                   })}
                 </div>
-                {ankiCards.length === 0 && <div style={{ textAlign: "center", padding: 30, color: "var(--c-mut2)" }}><div style={{ fontSize: 32, marginBottom: 8 }}>📇</div><p style={{ fontSize: "var(--f12)" }}>No cards yet. Use Generate or Batch to create cards.</p></div>}
+                {ankiCards.length === 0 && <div style={{ textAlign: "center", padding: "30px 16px", color: "var(--c-mut2)" }}><div style={{ fontSize: 32, marginBottom: 8 }}>📇</div><p style={{ fontSize: "var(--f12)", margin: "0 0 14px" }}>No cards yet. Generate them from a chapter or add one yourself.</p><div style={{ display: "flex", gap: 8, maxWidth: 360, margin: "0 auto" }}><button onClick={function() { setAnkiTab("batch"); }} style={{ flex: 1, minHeight: 44, background: c.cd, border: "1px solid var(--c-br)", borderRadius: 12, color: "var(--c-tx)", fontSize: "var(--f12)", fontWeight: 700, cursor: "pointer" }}>Generate</button><button onClick={function() { setAnkiTab("manual"); }} style={{ flex: 1, minHeight: 44, background: c.cd, border: "1px solid var(--c-br)", borderRadius: 12, color: "var(--c-tx)", fontSize: "var(--f12)", fontWeight: 700, cursor: "pointer" }}>Add a card</button></div></div>}
               </div>
             )}
           </div>
@@ -16054,6 +16010,10 @@ export default function UroStudyHub() {
             setSaveFeedback("Copied to clipboard!");
             setTimeout(function() { setSaveFeedback(""); }, 1500);
           });
+        }
+
+        function copyPill(cardId) {
+          return <button data-copy-card={cardId} onClick={function() { copyCardText(cardId); }} title="Copy card to clipboard" style={{ minHeight: 32, padding: "0 12px", background: "var(--c-fill)", border: "none", borderRadius: 10, color: "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>{"Copy"}</button>;
         }
 
         function saveCurrentAsPack() {
@@ -16128,11 +16088,11 @@ export default function UroStudyHub() {
         <div style={{ padding: "0 0 80px" }}>
 
           {/* Guide sub-tabs */}
-          <div style={{ display: "flex", borderBottom: "1px solid " + c.cd, padding: "0 2px", background: c.bg, position: "sticky", top: 0, zIndex: 10 }}>
-            {[{ id: "cards", i: "📖", l: "Reference" }, { id: "attendings", i: "👤", l: "Attendings" }, { id: "sites", i: "🏥", l: "Sites" }].map(function(v) {
+          <div style={subBar}>
+            {[{ id: "cards", l: "Reference" }, { id: "attendings", l: "Attendings" }, { id: "sites", l: "Sites" }].map(function(v) {
               return (
-                <button key={v.id} onClick={function() { setGuideTab(v.id); }} style={{ flex: 1, padding: "9px 4px", background: "none", border: "none", fontSize: "var(--f10)", cursor: "pointer", color: guideTab === v.id ? c.a : "var(--c-mut2)", borderBottom: guideTab === v.id ? "2px solid " + c.a : "2px solid transparent", fontWeight: guideTab === v.id ? 700 : 400, whiteSpace: "nowrap" }}>
-                  {v.i + " " + v.l}
+                <button key={v.id} data-gtab={v.id} onClick={function() { setGuideTab(v.id); setRefCard(null); }} style={subTab(guideTab === v.id)}>
+                  {v.l}
                 </button>
               );
             })}
@@ -16143,13 +16103,20 @@ export default function UroStudyHub() {
           {/* ═══ REFERENCE CARDS TAB ═══ */}
           {guideTab === "cards" && <div>
 
-          {/* Pack bar */}
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
-            <button onClick={function() { setRefManage(!refManage); }} style={{ padding: "4px 8px", background: refManage ? c.a + "20" : c.cd, border: "1px solid " + (refManage ? c.a + "50" : "var(--c-br)"), borderRadius: 8, color: refManage ? c.a : "var(--c-mut)", fontSize: "var(--f9)", cursor: "pointer", fontWeight: refManage ? 700 : 400 }}>{"⚙️ Manage"}</button>
+          {/* An open card is its own page (it used to open under the grid, off-screen on a phone) */}
+          {refCard && (
+            <button data-guide-back onClick={function() { setRefCard(null); }} style={{ display: "flex", alignItems: "center", gap: 2, minHeight: 40, marginBottom: 6, marginLeft: -6, padding: "0 6px", background: "none", border: "none", color: c.a, fontSize: "var(--f12)", fontWeight: 600, cursor: "pointer" }}>{Icon("back", 22, 2.2)}{"All cards"}</button>
+          )}
+
+          {!refCard && <div>
+          {/* Pack bar: Edit (show / hide cards, packs) at the right */}
+          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, flexWrap: "wrap", minHeight: 32 }}>
+            
             {activePack && <span style={{ fontSize: "var(--f9)", color: c.a, fontWeight: 600, padding: "3px 8px", background: c.a + "15", borderRadius: 12 }}>{"📦 " + activePack}</span>}
             {archivedCards.length > 0 && !refManage && <span style={{ fontSize: "var(--f8)", color: "var(--c-mut2)" }}>{archivedCards.length + " archived"}</span>}
             <div style={{ flex: 1 }} />
             {visibleCards.length < ALL_REF_CARDS.length && <button onClick={showAllCards} style={{ padding: "3px 7px", background: "transparent", border: "1px solid var(--c-br)", borderRadius: 6, color: "var(--c-mut2)", fontSize: "var(--f8)", cursor: "pointer" }}>Show All</button>}
+            <button data-guide-edit onClick={function() { setRefManage(!refManage); }} style={{ minHeight: 32, padding: "0 12px", background: refManage ? c.a + "1f" : "var(--c-fill)", border: "none", borderRadius: 10, color: refManage ? c.a : "var(--c-tx2)", fontSize: "var(--f10)", fontWeight: 600, cursor: "pointer" }}>{refManage ? "Done" : "Edit"}</button>
           </div>
 
           {/* Management panel */}
@@ -16203,20 +16170,21 @@ export default function UroStudyHub() {
           )}
 
           {/* Card grid — only visible cards */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+          <div className="ush-guide-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
             {visibleCards.map(function(card) {
               return (
-                <button key={card.id} onClick={function() { setRefCard(refCard === card.id ? null : card.id); }} style={{ background: c.cd, border: "2px solid " + card.b + "40", borderLeft: "4px solid " + card.b, borderRadius: 10, padding: 12, cursor: "pointer", textAlign: "left", transition: "all 0.2s" }}>
-                  <div style={{ fontSize: "var(--f16)", marginBottom: 4 }}>{card.i}</div>
+                <button key={card.id} data-guide-card={card.id} onClick={function() { setRefCard(card.id); var r = document.getElementById("root"); if (r) r.scrollTop = 0; }} style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 12, padding: 12, minHeight: 76, cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 6 }}>
+                  <div style={{ fontSize: "var(--f16)" }}>{card.i}</div>
                   <div style={{ fontSize: "var(--f12)", fontWeight: 600, color: "var(--c-tx)" }}>{card.t}</div>
                 </button>
               );
             })}
           </div>
+          </div>}
 
           {refCard === "foley" && (
             <div data-refcard="foley" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Foley Sizing & Color Guide</div><button onClick={function() { copyCardText("foley"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Foley Sizing & Color Guide</div>{copyPill("foley")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
                 <div>
                   {[
@@ -16246,7 +16214,7 @@ export default function UroStudyHub() {
 
           {refCard === "hematuria" && (
             <div data-refcard="hematuria" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Hematuria Workup</div><button onClick={function() { copyCardText("hematuria"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Hematuria Workup</div>{copyPill("hematuria")}</div>
               <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 12 }}>AUA/SUFU Microhematuria Guidelines (2025 Update)</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
 
@@ -16363,7 +16331,7 @@ export default function UroStudyHub() {
 
           {refCard === "renal" && (
             <div data-refcard="renal" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Renal Colic Management</div><button onClick={function() { copyCardText("renal"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Renal Colic Management</div>{copyPill("renal")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
                 <div>
                   <div style={{ fontWeight: 600, color: "var(--a-am2)" }}>Pain Control</div>
@@ -16431,7 +16399,7 @@ export default function UroStudyHub() {
 
           {refCard === "uti" && (
             <div data-refcard="uti" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>UTI Treatment</div><button onClick={function() { copyCardText("uti"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>UTI Treatment</div>{copyPill("uti")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
                 <div>
                   <div style={{ fontWeight: 600, color: "var(--a-vio2)" }}>Uncomplicated Cystitis</div>
@@ -16462,7 +16430,7 @@ export default function UroStudyHub() {
 
           {refCard === "stone" && (
             <div data-refcard="stone" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Stone Composition Guide</div><button onClick={function() { copyCardText("stone"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Stone Composition Guide</div>{copyPill("stone")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
                 <div>
                   <div style={{ fontWeight: 600, color: "var(--a-ind2)" }}>Calcium Oxalate (Most Common)</div>
@@ -16497,7 +16465,7 @@ export default function UroStudyHub() {
 
           {refCard === "psa" && (
             <div data-refcard="psa" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>PSA & Prostate Cancer Screening</div><button onClick={function() { copyCardText("psa"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>PSA & Prostate Cancer Screening</div>{copyPill("psa")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
                 <div>
                   <div style={{ fontWeight: 600, color: "var(--a-pnk2)" }}>PSA Thresholds</div>
@@ -16615,7 +16583,7 @@ export default function UroStudyHub() {
 
           {refCard === "bph" && (
             <div data-refcard="bph" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>BPH Medications</div><button onClick={function() { copyCardText("bph"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>BPH Medications</div>{copyPill("bph")}</div>
               <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 12 }}>Alpha blockers, 5-ARIs, combination therapy & alternatives</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
 
@@ -16764,7 +16732,7 @@ export default function UroStudyHub() {
 
           {refCard === "bladder" && (
             <div data-refcard="bladder" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Bladder Cancer Staging</div><button onClick={function() { copyCardText("bladder"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Bladder Cancer Staging</div>{copyPill("bladder")}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
                 <div>
                   <div style={{ fontWeight: 600, color: "var(--a-sky2)" }}>TNM Staging</div>
@@ -16792,7 +16760,7 @@ export default function UroStudyHub() {
 
           {refCard === "trials" && (
             <div data-refcard="trials" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Landmark Urology Trials</div><button onClick={function() { copyCardText("trials"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Landmark Urology Trials</div>{copyPill("trials")}</div>
               <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 12 }}>Key studies every urologist should know</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
 
@@ -16900,7 +16868,7 @@ export default function UroStudyHub() {
 
           {refCard === "pregnancy" && (
             <div data-refcard="pregnancy" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Urology in Pregnancy</div><button onClick={function() { copyCardText("pregnancy"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>Urology in Pregnancy</div>{copyPill("pregnancy")}</div>
               <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 12 }}>UTI treatment & stone management in pregnant patients</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
 
@@ -17011,7 +16979,7 @@ export default function UroStudyHub() {
 
           {refCard === "adt" && (
             <div data-refcard="adt" style={{ background: c.cd, border: "1px solid var(--c-br)", borderRadius: 10, padding: 16, marginBottom: 16 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>ADT &amp; Hormonal Therapy for Prostate Cancer</div><button onClick={function() { copyCardText("adt"); }} title="Copy card to clipboard" style={{ background: "none", border: "none", cursor: "pointer", fontSize: "var(--f14)", opacity: 0.4, padding: 2 }} onMouseOver={function(e) { e.target.style.opacity = 1; }} onMouseOut={function(e) { e.target.style.opacity = 0.4; }}>{"📋"}</button></div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}><div style={{ fontSize: "var(--f14)", fontWeight: 700, color: c.a }}>ADT &amp; Hormonal Therapy for Prostate Cancer</div>{copyPill("adt")}</div>
               <div style={{ fontSize: "var(--f9)", color: "var(--c-mut2)", marginBottom: 12 }}>GnRH agonists/antagonists, antiandrogens, CYP17 inhibitors, steroids &amp; inpatient pearls</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: "var(--f12)", lineHeight: 1.6, color: "var(--c-tx2)" }}>
 
@@ -18379,7 +18347,9 @@ export default function UroStudyHub() {
           { t: "AUA Update Series", sub: "Annual review publications", u: "https://university.auanet.org/update-series", i: "🔄", b: "#facc15", builtin: true },
         ];
         if (s.ankiEnabled !== false) BUILT_IN.push({ t: "Open Anki", sub: "Launch Anki desktop app", u: "anki://", i: "🧠", b: "var(--a-or)", builtin: true });
-        BUILT_IN.push({ t: "LM Studio", sub: "Local AI model management", u: "lmstudio://", i: "🤖", b: "var(--a-pur)", builtin: true });
+        // LM Studio is a desktop app: no row for it on a touch-only phone or tablet
+        var touchOnly = !!(window.matchMedia && window.matchMedia("(hover: none)").matches);
+        if (!touchOnly) BUILT_IN.push({ t: "LM Studio", sub: "Local AI model management", u: "lmstudio://", i: "🤖", b: "var(--a-pur)", builtin: true });
 
         var EMOJI_PICKS = ["🔗", "📖", "📝", "💊", "🏥", "🔬", "📋", "💡", "🎯", "📌", "🌐", "📊", "🧪", "⚕️", "🩺", "📚", "🗂", "💻", "📱", "🎓"];
 
@@ -18446,11 +18416,6 @@ export default function UroStudyHub() {
         return (
         <div style={{ padding: "12px 12px 80px" }}>
 
-          {/* Add link button */}
-          {!showAddLink && !editingLink && (
-            <button onClick={function() { setS(function(p) { return Object.assign({}, p, { showAddLink: true }); }); }} style={{ width: "100%", padding: "10px 0", background: c.a + "10", border: "1px dashed " + c.a + "40", borderRadius: 12, color: c.a, fontSize: "var(--f11)", fontWeight: 600, cursor: "pointer", marginBottom: 12 }}>{"+ Add Custom Link"}</button>
-          )}
-
           {/* Add form */}
           {showAddLink && <LinkForm data={{}} />}
 
@@ -18460,7 +18425,7 @@ export default function UroStudyHub() {
           {/* Custom links */}
           {customLinks.length > 0 && (
             <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: "var(--f9)", fontWeight: 600, color: "var(--c-mut2)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>My Links</div>
+              <div style={Object.assign({}, secLabel, { marginTop: 4 })}>My links</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {customLinks.map(function(lk, li) {
                   return (
@@ -18471,7 +18436,7 @@ export default function UroStudyHub() {
                           <div style={{ fontSize: "var(--f13)", fontWeight: 600, color: "var(--c-tx)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lk.title}</div>
                           {lk.sub && <div style={{ fontSize: "var(--f10)", color: "var(--c-mut)", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lk.sub}</div>}
                         </div>
-                        <span style={{ color: c.a, fontSize: "var(--f14)", flexShrink: 0 }}>{">"}</span>
+                        <span style={{ color: "var(--c-mut2)", fontSize: "var(--f14)", flexShrink: 0 }}>{"›"}</span>
                       </a>
                       <div style={{ display: "flex", flexDirection: "column", borderRadius: "0 12px 12px 0", overflow: "hidden", border: "1px solid " + c.a + "25", borderLeft: "none", alignSelf: "stretch" }}>
                         <button onClick={function() { setS(function(p) { return Object.assign({}, p, { editingLink: { idx: li, title: lk.title, sub: lk.sub, url: lk.url, emoji: lk.emoji || "🔗" }, showAddLink: false }); }); }} style={{ flex: 1, background: c.cd, border: "none", color: "var(--c-mut2)", fontSize: "var(--f9)", cursor: "pointer", padding: "0 8px", borderBottom: "1px solid var(--c-cd)" }}>{"✏️"}</button>
@@ -18484,24 +18449,27 @@ export default function UroStudyHub() {
             </div>
           )}
 
-          {/* Built-in links */}
-          <div style={{ marginBottom: 8 }}>
-            {customLinks.length > 0 && <div style={{ fontSize: "var(--f9)", fontWeight: 600, color: "var(--c-mut2)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>Built-in Links</div>}
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {BUILT_IN.map(function(lk) {
-                return (
-                  <a key={lk.t} href={lk.u} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 14, padding: 14, background: c.cd, borderRadius: 14, border: "1px solid " + lk.b + "25", textDecoration: "none" }}>
-                    <span style={{ fontSize: 24 }}>{lk.i}</span>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: "var(--f13)", fontWeight: 600, color: "var(--c-tx)" }}>{lk.t}</div>
-                      <div style={{ fontSize: "var(--f10)", color: "var(--c-mut)", marginTop: 1 }}>{lk.sub}</div>
-                    </div>
-                    <span style={{ color: lk.b, fontSize: "var(--f14)" }}>{">"}</span>
-                  </a>
-                );
-              })}
-            </div>
+          {/* Built-in links: one grouped list (hairline rows, grey chevrons) */}
+          {customLinks.length > 0 && <div style={secLabel}>{"Built-in"}</div>}
+          <div data-links-list style={{ background: c.cd, borderRadius: 14, border: "1px solid var(--c-br)", overflow: "hidden", marginBottom: 12 }}>
+            {BUILT_IN.map(function(lk, i) {
+              return (
+                <a key={lk.t} href={lk.u} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px 10px 14px", minHeight: 58, borderTop: i ? "1px solid var(--c-sep)" : "none", textDecoration: "none", boxSizing: "border-box" }}>
+                  <span style={{ fontSize: 22, width: 28, textAlign: "center", flexShrink: 0 }}>{lk.i}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: "var(--f12)", fontWeight: 600, color: "var(--c-tx)" }}>{lk.t}</div>
+                    <div style={{ fontSize: "var(--f10)", color: "var(--c-mut2)", marginTop: 1 }}>{lk.sub}</div>
+                  </div>
+                  <span style={{ color: "var(--c-mut2)", fontSize: "var(--f14)", flexShrink: 0 }}>{"›"}</span>
+                </a>
+              );
+            })}
           </div>
+
+          {/* Add a link: at the bottom, a quiet button */}
+          {!showAddLink && !editingLink && (
+            <button data-link-add onClick={function() { setS(function(p) { return Object.assign({}, p, { showAddLink: true }); }); }} style={{ width: "100%", minHeight: 44, background: c.cd, border: "1px solid var(--c-br)", borderRadius: 14, color: c.a, fontSize: "var(--f11)", fontWeight: 600, cursor: "pointer" }}>{"+ Add a link"}</button>
+          )}
         </div>
         );
       })()}

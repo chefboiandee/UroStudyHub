@@ -156,7 +156,9 @@ const vis = async (p, sel) => { const l = p.locator(sel); return (await l.count(
 const shot = (p, name) => p.screenshot({ path: join(SHOTS, name + '.png') });
 const errCheck = (label, errs) => { check('no console errors · ' + label, errs.length === 0, errs.slice(0, 3).join(' | ')); errs.length = 0; };
 async function nav(p, id) { await p.locator('button[data-nav="' + id + '"]').first().click(); await p.waitForTimeout(300); }
-async function studyTab(p, label) { await nav(p, 'tracker'); await p.locator('button', { hasText: new RegExp('^\\S+ ' + label + '$') }).first().click(); await p.waitForTimeout(300); }
+async function studyTab(p, label) { await nav(p, 'tracker'); await p.locator('[data-tview]', { hasText: new RegExp('^' + label + '$') }).first().click(); await p.waitForTimeout(300); }
+// Import a share code lives in Settings › Data (it was a header button)
+async function openImport(p) { await p.locator('[aria-label="Settings"]').first().click(); await p.waitForTimeout(250); await p.locator('[data-hdr-import]').click(); await p.waitForTimeout(200); }
 async function connect(p) {
   await p.locator('[data-aipick]').click();
   await p.locator('[data-aipick-prov="openai"]').click();
@@ -187,7 +189,7 @@ await block('A1. Switches off: no ranks, coins, OR Skills, Sub-I or Op Log', asy
   const navIds = await p.evaluate(() => [...document.querySelectorAll('[data-nav]')].map((b) => b.getAttribute('data-nav')));
   check('bottom bar: no Games, Links or Sub-I (student role)', ['games', 'links', 'student'].every((x) => navIds.indexOf(x) < 0), navIds.join(','));
   await nav(p, 'tracker');
-  const tabs = await p.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /^\S+ (Schedule|Plans|Core|Op Log|Stats)$/.test(t)));
+  const tabs = await p.evaluate(() => [...document.querySelectorAll('[data-tview]')].map((b) => b.textContent.trim()));
   check('Study tabs: no Op Log', tabs.length >= 4 && !tabs.some((t) => /Op Log/.test(t)), tabs.join(' | '));
   await shot(p, 'a1-schedule-trimmed');
   // Reorganize: free, no coins, no streak price
@@ -245,7 +247,7 @@ await block('A2. Switches on (the default): ranks, OR Skills, Sub-I and Op Log a
   const navIds = await p.evaluate(() => [...document.querySelectorAll('[data-nav]')].map((b) => b.getAttribute('data-nav')));
   check('bottom bar: Sub-I tab for a student', navIds.indexOf('student') >= 0, navIds.join(','));
   await nav(p, 'tracker');
-  check('Study tabs: Op Log', /🔗 Op Log/.test(await body(p)));
+  check('Study tabs: Op Log', await has(p, '[data-tview="oplog"]'));
   await studyTab(p, 'Plans');
   check('Plans: the Sub-I plan card', await has(p, '[data-plan="subi"]'));
   await studyTab(p, 'Stats');
@@ -279,8 +281,7 @@ await block('A3. The trimmed window (the host\'s text swaps on the built page)',
   await openTools(p);
   check('Tutor: no OR Skills', (await has(p, '[data-tools-sheet]')) && !(await has(p, '[data-orskills-btn]')) && !(await has(p, '[data-orskills-card]')));
   await closeTools(p);
-  await p.locator('[data-hdr-import]').click().catch(() => {});
-  await p.waitForTimeout(200);
+  await openImport(p).catch(() => {});
   const imp = await has(p, '[data-import-copy]') ? await p.locator('[data-import-copy]').innerText() : '';
   check('Import (no Guide here): the copy offers only the In-Service backup', !imp || (/In-Service/.test(imp) && !/attending|site notes|card packs/i.test(imp)), imp.slice(0, 90));
   await shot(p, 'a3-host-tutor');
@@ -303,7 +304,7 @@ await block('A4. SurgiLog: the "paste your Extension ID" warning only where Chro
 // ═══ B. bugs ═══
 await block('B1. Each plan keeps its own ticks (old ticks stay with AUA Core)', async () => {
   const { ctx, p, errs } = await open({ prog: { done: doneTopics(12, '2026-03-02') }, seed: { uroStudyHub_activePlan: 'aua' } });
-  const pct = async () => { await nav(p, 'hub'); return ((await body(p)).match(/(\d+)% complete/) || [])[1]; };
+  const pct = async () => { await nav(p, 'hub'); return ((await body(p)).match(/(\d+)% of your plan done/) || [])[1]; };
   const aua0 = await pct();
   check('AUA Core: the existing ticks count', +aua0 > 0, aua0 + '%');
   await studyTab(p, 'Plans');
@@ -311,7 +312,7 @@ await block('B1. Each plan keeps its own ticks (old ticks stay with AUA Core)', 
   await p.waitForTimeout(300);
   check('Sub-I plan: none of AUA\'s ticks', (await pct()) === '0', (await pct()) + '%');
   await studyTab(p, 'Schedule');
-  await p.locator('button', { hasText: /^Done$/ }).first().click();
+  await p.locator('[data-sched-row] [data-done-check]').first().click();
   await p.waitForTimeout(300);
   const keys = Object.keys((await getProg(p)).done);
   check('a Sub-I tick is saved under its own key', keys.some((k) => /^subi:\d+-\d+-\d+$/.test(k)) && keys.length === 13 && keys.filter((k) => /^\d/.test(k)).length === 12, keys.filter((k) => /subi/.test(k)).join(','));
@@ -328,13 +329,15 @@ await block('B2. "Today" is the local day (7:30 pm in Chicago is not tomorrow)',
   const evening = new Date('2026-11-28T01:30:00Z');  // Nov 27, 7:30 pm CST
   const { ctx, p, errs } = await open({ fixedTime: evening, prog: { lastLoginDate: '2026-11-27' } });
   await studyTab(p, 'Schedule');
-  await p.locator('button', { hasText: /^Done$/ }).first().click();
+  await p.locator('[data-sched-row] [data-done-check]').first().click();
   await p.waitForTimeout(300);
   const pr = await getProg(p);
   const dates = Object.values(pr.done);
   check('the tick is dated Nov 27 (UTC would say Nov 28)', dates.length === 1 && dates[0] === '2026-11-27', JSON.stringify(dates));
   check('the streak day is Nov 27 too', pr.lastDay === '2026-11-27', pr.lastDay);
   await studyTab(p, 'Op Log');
+  await p.locator('[data-op-new]').click();   // the case form opens from "+ Log case"
+  await p.waitForTimeout(200);
   const d = await p.locator('input[type="date"]').first().inputValue();
   check('a new Op Log case defaults to Nov 27', d === '2026-11-27', d);
   errCheck('B2', errs);
@@ -380,7 +383,7 @@ await block('B4. A reply cut off at the length limit says so, with Continue / Re
   check('the finished reply has no cut-off mark', (await p.locator('[data-cutoff]').count()) === 1 && !(await vis(p, '[data-cutoff-continue]')));
   // Anki cards from a cut-off reply: the complete ones are kept, and it says why
   await nav(p, 'anki');
-  await p.locator('button', { hasText: /📄 Generate/ }).first().click();
+  await p.locator('[data-atab="batch"]').first().click();
   await p.waitForTimeout(200);
   await p.locator('input[type=file]').last().setInputFiles({ name: 'BPH.md', mimeType: 'text/markdown', buffer: Buffer.from('# BPH\n\nThe transition zone grows. Alpha-blockers relax smooth muscle; 5-ARIs shrink the gland over 6 months.') });
   await p.getByRole('button', { name: /Generate Cards from Document/ }).waitFor({ timeout: 5000 });
@@ -398,10 +401,12 @@ await block('B7/B8. Anki: the text export is HTML-safe; AnkiConnect errors are r
   const cl = { id: 8, type: 'cloze', text: '{{c1::Gleason}} > 7\nmeans high grade', tags: [] };
   const { ctx, p, errs } = await open({ prog: { ankiCards: [card, cl] } });
   await nav(p, 'anki');
-  const subBar = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /📖 Review/.test(x.textContent)); return b ? b.parentElement.innerText : ''; });
+  const subBar = await p.evaluate(() => { const b = document.querySelector('[data-atab="study"]'); return b ? b.parentElement.innerText : ''; });
   check('the Anki sub-tab bar no longer holds "Open Anki"', subBar && !/Open Anki/.test(subBar), subBar.replace(/\n/g, ' | '));
-  await p.locator('button', { hasText: /📇 Cards/ }).click();
+  await p.locator('[data-atab="review"]').click();
   await p.waitForTimeout(250);
+  await p.locator('[data-anki-export]').click();   // deck, download, import steps and AnkiConnect open under Export
+  await p.waitForTimeout(200);
   check('…it is in Cards, full width', await vis(p, '[data-open-anki]'));
   await shot(p, 'b7-anki-cards');
   const files = [];
@@ -431,8 +436,7 @@ await block('B7/B8. Anki: the text export is HTML-safe; AnkiConnect errors are r
 await block('B9. A share code imports with the share sheet\'s header around it', async () => {
   const { ctx, p, errs } = await open();
   const code = 'URO:PACK:' + Buffer.from(JSON.stringify({ packs: [{ name: 'Stones pack', hidden: {} }], currentHidden: {} }), 'utf8').toString('base64');
-  await p.locator('[data-hdr-import]').click();
-  await p.waitForTimeout(200);
+  await openImport(p);
   const copy = await p.locator('[data-import-copy]').innerText();
   check('Import copy (Guide on): offers attending prefs, site notes and card packs', /attending prefs, site notes, or card packs/.test(copy));
   await p.locator('textarea').first().fill('📚 UroStudy — Card Packs\n\nPaste this code in UroStudy → Import:\n\n' + code + '\n\nSent from my iPhone');
@@ -471,17 +475,17 @@ await block('B10. Pomodoro: a phase that ended while the phone was locked is ove
 
 await block('B11. Study reminders stay on after a reload', async () => {
   const { ctx, p, errs } = await open({ notif: true });
-  await studyTab(p, 'Plans');
-  let btn = p.locator('text=🔔 Study Reminders').locator('xpath=..').locator('button');
-  if (!(await btn.count())) { await studyTab(p, 'Schedule'); btn = p.locator('text=🔔 Study Reminders').locator('xpath=..').locator('button'); }
+  await p.locator('[aria-label="Settings"]').first().click();
+  await p.waitForTimeout(250);
+  let btn = p.locator('[data-set-reminders] button').first();
   const before = await btn.innerText();
   await btn.click();
   await p.waitForTimeout(400);
   const on = await btn.innerText();
   await reload(p);
-  await studyTab(p, 'Plans');
-  let btn2 = p.locator('text=🔔 Study Reminders').locator('xpath=..').locator('button');
-  if (!(await btn2.count())) { await studyTab(p, 'Schedule'); btn2 = p.locator('text=🔔 Study Reminders').locator('xpath=..').locator('button'); }
+  await p.locator('[aria-label="Settings"]').first().click();
+  await p.waitForTimeout(250);
+  let btn2 = p.locator('[data-set-reminders] button').first();
   const after = await btn2.innerText();
   check('turned on, then still on after a reload', before !== on && after === on, before + ' → ' + on + ' → reload → ' + after);
   errCheck('B11', errs);
@@ -550,7 +554,11 @@ await block('C1. Tutor on a phone: empty chat, style preview, note box, Settings
   check('…its × is a 36 px target', x && x.width >= 36 && x.height >= 36, x && Math.round(x.width) + 'x' + Math.round(x.height));
   await shot(p, 'c1-settings');
   await p.locator('[data-set-close]').click();
-  check('header Import: labelled for what it does', (await p.locator('[data-hdr-import]').getAttribute('aria-label')) === 'Import a share code');
+  check('no Import button in the header any more', !(await has(p, '[data-ush-header] [data-hdr-import]')));
+  await p.locator('[aria-label="Settings"]').first().click();
+  await p.waitForTimeout(250);
+  check('Settings › Data: "Import a share code"', /Import a share code/.test(await p.locator('[data-hdr-import]').innerText()));
+  await p.locator('[data-set-close]').click();
   errCheck('C1', errs);
   await ctx.close();
 });
@@ -687,14 +695,12 @@ await block("D1. The In-Service Sprint has its own Study tab, and today's task t
   const sheet = await o.p.waitForSelector('[data-ise="sheet"]', { timeout: 4000 }).then(() => true).catch(() => false);
   check('…and tapping it opens the reshuffle sheet', sheet);
   await o.ctx.close();
-  // a student: no Sprint tab; the Plans card still opens it, with its way back
+  // a student: no sprint anywhere (students don't take the ISE)
   o = await open({ prog: { role: 'student' } });
   await nav(o.p, 'tracker');
   check('student: no Sprint tab', !(await has(o.p, '[data-tview="ise"]')));
   await studyTab(o.p, 'Plans');
-  await o.p.locator('[data-ise="card"]').click();
-  await o.p.waitForSelector('[data-ise-view]', { timeout: 8000 });
-  check('…the Plans card opens the sprint, with "← Plans"', await has(o.p, '[data-ise="back"]'));
+  check('student: no sprint card in Plans', !(await has(o.p, '[data-ise="card"]')));
   errCheck('D1 student', o.errs);
   await o.ctx.close();
 });
